@@ -86,6 +86,17 @@ $$\widehat y_i = b(z_c) + \gamma \cdot \tau_i \cdot \left( u_c^\top \beta \right
 - **视频文件（1080p MP4, 119s）**：[SOLAR_Studio_Demo_Bilingual.mp4](SOLAR_Studio_Demo_Bilingual.mp4)
 - **中英双语字幕文件（SRT）**：[SOLAR_Studio_Demo_Bilingual.srt](SOLAR_Studio_Demo_Bilingual.srt)
 
+字幕可选四种形态，按播放器支持能力挑选（同一个脚本 `python3 tools/build_subtitles.py --write` 从纯文本 SRT 重新生成全部衍生文件）：
+
+| 文件 | 底版效果 | 适用播放器 |
+| :--- | :--- | :--- |
+| `SOLAR_Studio_Demo_Bilingual.srt` | 无底版（纯文本） | 任何播放器，作为兼容兜底 |
+| `SOLAR_Studio_Demo_Bilingual_boxed.srt` | 每行自带黑色底块 | mpv、VLC（libass）等支持 SRT 内联覆盖标签的播放器 |
+| `SOLAR_Studio_Demo_Bilingual_boxed.ass` | 半透明黑底块 + 细描边 | VLC、mpv、IINA、PotPlayer（ASS 完整样式） |
+| `SOLAR_Studio_Demo_Bilingual_boxed.mp4` | 底版已直接烧进画面 | QuickTime、微信、浏览器 `<video>`、PPT 等不支持样式的场景 |
+
+> IINA / QuickTime 需在「字幕 → 打开外部字幕」中选择带底版的 SRT/ASS；若播放器忽略覆盖标签仍显示无底版，改用 `_boxed.ass` 或 `_boxed.mp4`。
+
 | 场景 | 对应模块 | 关键功能与演示要点 |
 | :--- | :--- | :--- |
 | **Scene 01–03** | `01 Point Prediction` | 单点对数溶解度预测、`0.75 ExtraTrees + 0.25 TabPFN` 异质融合分支拆解、开发集实测点适用域支撑 |
@@ -124,7 +135,7 @@ uv run --frozen pytest -q tests/test_web_api.py tests/test_learning.py
 
 ```bash
 uv run --frozen python songjiayun/run.py run_revision.py                      # 12 个对照模型
-uv run --frozen python huangyaorong/run.py run_adaptive_revision.py            # SOLAR-H 自适应分解模型
+uv run --frozen python yuchunshen/run.py run_adaptive_revision.py            # SOLAR-H 自适应分解模型
 bash scripts/reproduce.sh                                                      # 丰富特征与第一轮融合实验
 bash scripts/reproduce_tabpfn.sh                                               # TabPFN v2 与异质融合实验
 PYTHONPATH=. uv run --frozen python songjiayun/run.py run_baselines.py         # 常规回归基线 (RF / Ridge / RbfSVR)
@@ -140,16 +151,16 @@ uv run --frozen python plotting/revision_figures.py                            #
 | 目录 | 内容 |
 |---|---|
 | [songjiayun/](songjiayun/README.md) | 基底模型、共同对照训练及常规基线 |
-| [huangyaorong/](huangyaorong/README.md) | SOLAR-H、自适应温度增益与相关消融对照 |
-| [yuchunshen/](yuchunshen/README.md) | ExtraTrees–TabPFN 对、候选融合、训练与导出 |
+| [yuchunshen/](yuchunshen/README.md) | SOLAR-H、自适应温度增益与相关消融对照 |
+| [huangyaorong/](huangyaorong/README.md) | ExtraTrees–TabPFN 对、候选融合、训练与导出 |
 | [hehaoyang/](hehaoyang/README.md) | 应用后端、前端静态资源与启动器 |
 
 所有模块共用根目录下的 `datasets/`、`src/` 与 `models/`，并通过各自的 `run.py` 统一入口运行：
 
 ```bash
 uv run --frozen python songjiayun/run.py run_revision.py --help
-uv run --frozen python huangyaorong/run.py run_adaptive_revision.py
-uv run --frozen python yuchunshen/run.py run_tabpfn_combination_v3.py all
+uv run --frozen python yuchunshen/run.py run_adaptive_revision.py
+uv run --frozen python huangyaorong/run.py run_tabpfn_combination_v3.py all
 uv run --frozen python hehaoyang/run.py launch_studio.py
 ```
 
@@ -171,7 +182,7 @@ uv run --frozen python hehaoyang/run.py launch_studio.py
 | `presentation/` | HTML 汇报（18 页英文主稿 + 2 页答疑备用页）、中英文讲稿与来源映射、图表与公式素材、演示视频、`launch.py` 启动器 |
 | `plotting/`、`tools/`、`configs/` | 探索性数据分析与报告绘图脚本、图表质量审查工具及实验配置 |
 | `tests/` | FastAPI 接口一致性、离线模型对齐、全溶剂筛选、诊断接口与互动学习中心自动化测试 |
-| `Question/`、`bibliography/`、`assets/` | 课程题目要求、文献数据库与核验脚本、报告与绘图所用内嵌字体 |
+| `Question/`、`bibliography/`、`assets/` | 课程题目要求、文献数据库与核验脚本、绘图所用的 Noto Sans SC 中文字体（含许可证与来源记录） |
 
 ## 致谢与许可
 

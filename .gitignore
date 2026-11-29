@@ -27,8 +27,11 @@
 !/启动Studio.command
 !/SOLAR_Studio_Demo_Bilingual.mp4
 !/SOLAR_Studio_Demo_Bilingual.srt
+!/SOLAR_Studio_Demo_Bilingual_boxed.srt
+!/SOLAR_Studio_Demo_Bilingual_boxed.ass
 !/Report_final/
 !/Contribution/
+!/Q&A/
 !songjiayun
 
 # Local environments and generated intermediates anywhere in allowed directories.
@@ -67,6 +70,7 @@ __pycache__/
 !/output/**/
 !/output/**/*.csv
 !/output/**/*.json
+!/output/**/*.txt
 !/output/**/README.md
 /output/playwright/
 /output/**/figure_qa/
@@ -101,7 +105,7 @@ __pycache__/
 
 # Contributor implementation directories
 !/songjiayun/
-!/huangyaorong/
 !/yuchunshen/
+!/huangyaorong/
 !/hehaoyang/
 !/Dockerfile
