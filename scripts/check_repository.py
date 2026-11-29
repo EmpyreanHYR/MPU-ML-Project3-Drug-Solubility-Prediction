@@ -5,7 +5,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTORIES = {'.github', 'assets', 'bibliography', 'configs', 'Contribution', 'datasets',
-               'models', 'output', 'plotting', 'presentation', 'Question', 'Report_final',
+               'models', 'output', 'plotting', 'presentation', 'Q&A', 'Question', 'Report_final',
                'scripts', 'src', 'tests', 'tools',
                'songjiayun', 'huangyaorong', 'yuchunshen', 'hehaoyang'}
 ROOT_FILES = {'.gitignore', '.python-version', 'README.md', 'pyproject.toml', 'uv.lock',
