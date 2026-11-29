@@ -2,6 +2,7 @@
 # Finder does not inherit the PATH of an interactive terminal.
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
 cd "$(dirname "$0")" || exit 1
+export PYTHONUTF8=1
 source scripts/env.sh
 if [ -x .venv/bin/python ]; then
   .venv/bin/python hehaoyang/run.py launch_studio.py "$@"
