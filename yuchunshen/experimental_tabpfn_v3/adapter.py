@@ -11,6 +11,7 @@ os.environ['TABPFN_DISABLE_TELEMETRY'] = '1'
 os.environ['DO_NOT_TRACK'] = '1'
 os.environ['HF_HUB_DISABLE_TELEMETRY'] = '1'
 os.environ['HF_HUB_OFFLINE'] = '1'
+os.environ['TABPFN_ALLOW_CPU_LARGE_DATASET'] = '1'
 
 import gc
 import hashlib
@@ -49,9 +50,12 @@ class FrameTabPFNRegressor(RegressorMixin, BaseEstimator):
             raise FileNotFoundError('Download the public v2 checkpoint explicitly before local inference: '+str(ckpt))
         if hashlib.sha256(ckpt.read_bytes()).hexdigest() != CHECKPOINT_SHA256:
             raise ValueError('TabPFN-v2 checkpoint identity changed')
+        device = self.device
+        if device == 'mps' and not torch.backends.mps.is_available():
+            device = 'cpu'
         torch.set_num_threads(2)
         return TabPFNRegressor.create_default_for_version(
-            ModelVersion.V2, model_path=ckpt, device=self.device,
+            ModelVersion.V2, model_path=ckpt, device=device,
             n_estimators=self.n_estimators, n_preprocessing_jobs=1,
             random_state=self.seed, memory_saving_mode='auto')
 
