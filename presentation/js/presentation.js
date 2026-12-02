@@ -219,6 +219,7 @@ document.addEventListener('keydown', event => {
 if (['/presentation/', '/presentation/index.html'].includes(location.pathname) &&
     ['127.0.0.1', 'localhost'].includes(location.hostname)) {
   document.querySelector('#open-studio').href = new URL('/', location.origin).href;
+  document.querySelector('#open-studio').textContent = 'Open Local SOLAR Studio';
 }
 window.addEventListener('resize', fitDeck);
 window.addEventListener('hashchange', followHash);

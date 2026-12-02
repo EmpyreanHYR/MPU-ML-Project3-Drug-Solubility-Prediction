@@ -17,6 +17,8 @@
 
 ## 打开实际系统
 
+GitHub Pages 顶部的 **Web UI 在线检测 ↗** 和视频页的 **Open Online SOLAR Studio ↗** 均在新标签页打开 [SOLAR Studio 在线检测](http://159.75.68.253:8502/)。
+
 `presentation/` 与 `hehaoyang/`、`models/` 保持同级，应用代码位于 `hehaoyang/webapp/`。已准备项目 Python 环境后，可双击 `Start-Presentation.bat`，或从项目根目录运行：
 
 ```sh

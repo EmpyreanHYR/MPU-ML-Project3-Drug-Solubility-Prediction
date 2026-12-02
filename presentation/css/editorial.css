@@ -20,6 +20,7 @@ button:hover, .button:hover { background: #e0ede8; }
 .masthead { background: #f7f8f5; border-color: var(--line); }
 .masthead a { color: #142e3a; letter-spacing: -.025em; font-size: 23px; }
 .masthead a span { font-size: 12px; letter-spacing: .08em; }
+.masthead .studio-online { min-height: 31px; padding: 5px 11px; color: white; font-size: 15px; letter-spacing: normal; }
 .transport { color: #edf7f5; background: #15343c; border-color: #15343c; }
 .transport button { color: #edf7f5; border-color: #54767a; }
 .transport button:hover { background: #31525a; }
