@@ -57,6 +57,7 @@ REQUIRED = (
 CLOUD_ROOT = "http://159.75.68.253:8502"
 # The server's landing page; Studio sits behind ?app=studio on the same origin.
 CLOUD_STUDIO = CLOUD_ROOT + "/?app=studio"
+PUBLIC_REPO = "https://github.com/EmpyreanHYR/MPU-ML-Project3-Drug-Solubility-Prediction"
 PAGES_ROOT = "https://yaoronghuang.top/MPU-ML-Project3-Drug-Solubility-Prediction"
 
 
@@ -170,6 +171,16 @@ GitHub Pages：{PAGES_ROOT}/presentation/
 
    静态文件无需重启服务；只有服务端 `server.py` 有改动时才需要 `systemctl restart solar-studio`。
 4. 打开任意浏览器访问 {CLOUD_ROOT}/presentation/ 确认页面更新。
+
+### 只有控制台、没有终端时：直接在 GitHub 网页改服务端文件
+
+上面选择页所需的 `server.py` 与 `static/` 改动已经推送到 `main`，也可以在网页上完成：
+
+1. 打开 {PUBLIC_REPO}/tree/main/hehaoyang/webapp
+2. 编辑 `server.py`：删除文件开头的 `from fastapi.staticfiles import StaticFiles` 行，
+   并在 `STATIC =` 定义之后粘贴 `hehaoyang/webapp/server_static.py` 的全文。
+3. 在 `hehaoyang/webapp/static/` 下新增两个文件 `portal.html` 与 `sw.js`（内容从同一目录复制）。
+4. 回到腾讯云控制台终端执行 `systemctl restart solar-studio`，再访问 {CLOUD_ROOT}/ 检查选择页。
 
 ## 二、发布后的校验
 

@@ -10,8 +10,7 @@ import numpy as np
 import pandas as pd
 import joblib
 from fastapi import FastAPI,HTTPException,Request
-from fastapi.responses import FileResponse,JSONResponse,Response
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse,Response
 from pydantic import BaseModel,Field,model_validator,ValidationError
 from rdkit import Chem
 from rdkit.Chem import Descriptors,rdMolDescriptors
@@ -51,6 +50,8 @@ async def lifespan(_app:FastAPI):
 
 
 app=FastAPI(title='Solubility Studio',version='5.0',lifespan=lifespan)
+from .server_static import install as install_static
+install_static(app,ROOT,STATIC)
 
 # Sliding-window IP Rate Limiter for inference endpoints
 RATE_LIMIT_PER_MIN=int(os.environ.get('SOLAR_RATE_LIMIT','240'))
@@ -82,35 +83,6 @@ async def rate_limit_middleware(request:Request,call_next):
         response.headers['X-RateLimit-Remaining']=str(remaining)
         return response
     return await call_next(request)
-
-class SiteStatic(StaticFiles):
-    """Static files; sw.js is granted the site scope so it can answer /studio/."""
-    async def get_response(self,path,scope):
-        response=await super().get_response(path,scope)
-        if path=='sw.js':response.headers['Service-Worker-Allowed']='/'
-        return response
-def studio_response():return FileResponse(STATIC/'index.html',headers={'Cache-Control':'no-store'})
-def portal_response():return FileResponse(STATIC/'portal.html',headers={'Cache-Control':'no-store'})
-def presentation_deployed():return (ROOT/'presentation/index.html').is_file()
-app.mount('/static',SiteStatic(directory=STATIC),name='static')
-if presentation_deployed():
-    # A mount, so /presentation/ and /presentation/index.html both still work.
-    app.mount('/presentation',StaticFiles(directory=ROOT/'presentation',html=True),name='presentation')
-# Opening a port should land on a chooser, not straight in Studio. "/" and
-# "/portal/" show the portal (Studio itself when the deck was not deployed).
-# "/?app=studio" works everywhere; it is the portal's Studio link. "/studio/"
-# is served through STATIC/sw.js, which renders /static/index.html there, so the
-# Studio tab has its own URL and its history never rewrites the portal tab.
-@app.get('/')
-def index(request:Request):
-    if request.query_params.get('app')=='studio' or not presentation_deployed():return studio_response()
-    return portal_response()
-@app.get('/portal')
-@app.get('/portal/')
-def portal():return portal_response()
-@app.get('/studio')
-@app.get('/studio/')
-def studio():return studio_response()
 
 @lru_cache(maxsize=1)
 def data():
