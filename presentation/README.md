@@ -32,7 +32,7 @@ uv run --frozen python -X utf8 scripts/package_presentation_deploy.py
 
 雷达图和其他数值图均为离线 HTML/SVG。悬停读数、点击固定，Tab 聚焦后用方向键浏览数据点，Esc 清除。所有模型和数据组始终显示，不使用下拉菜单或隐藏图例替换内容。浏览器 Print PDF 按一页一张幻灯片导出全部 20 页。
 
-鼠标指针换成项目自己的标志：一支青绿色箭头，旁边是溶剂液滴，提示模型预测的是"溶质在溶剂里溶多少"。源图在 `presentation/assets/cursors/solar-mark.svg`，样式表 `presentation/css/style.css` 末尾以内嵌数据装载同一个 PNG，不额外请求文件。Chrome 显示 32px，Firefox 显示 16px 后交给系统放大；不支持自绘指针的环境自动用回系统指针。
+鼠标指针换成项目自己的标志：一颗药物粒子（琥珀色）、一滴溶剂（青绿色）和一滴溶质液滴，提示模型预测的是“溶质在溶剂里溶多少”，点击点落在中心粒子上。源图在 `presentation/assets/cursors/solar-mark.svg`，样式表 `presentation/css/style.css` 末尾以内嵌的 Windows `.cur`（32 像素、含尺寸与热点）装载，不额外请求文件。Chrome 与 Safari 直接用它渲染；Firefox 不解码这种格式，退回系统指针。
 
 ## 打开实际系统
 
