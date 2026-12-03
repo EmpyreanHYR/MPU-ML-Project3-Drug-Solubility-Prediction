@@ -14,7 +14,7 @@
 - 讲稿：[英文逐字稿与逐页时间](presentation/notes/speaker-notes-en.md)、[中文排练提示](presentation/notes/speaker-notes-zh.md)、[来源映射](presentation/notes/source-map.md)。
 - 素材：`assets/figures/` 数值图、`assets/math/` 公式图、`assets/screenshots/` 应用截图、`assets/video/` 双语系统录屏（第 16 页播放）。
 - 现场演示：`uv run --frozen python -X utf8 presentation/launch.py` 打开 `http://127.0.0.1:8502/presentation/`，视频页可再进入真实 SOLAR Studio。
-- [**Web UI 在线检测 · SOLAR Studio**](http://159.75.68.253:8502/?app=studio)：也可从在线幻灯片顶部的「Web UI 在线检测 ↗」直接进入。云端端口根地址 <http://159.75.68.253:8502/> 先显示选择页（汇报／SOLAR Studio／仓库），Studio 在新标签页打开，原标签页保留选择页。
+- [**Web UI 在线推理 · SOLAR Studio**](http://159.75.68.253:8502/?app=studio)：也可从在线幻灯片顶部的「Web UI 在线推理 ↗」直接进入。云端端口根地址 <http://159.75.68.253:8502/> 先显示选择页（汇报／SOLAR Studio／仓库），Studio 在新标签页打开，原标签页保留选择页。
 
 ## 亮点速览
 
