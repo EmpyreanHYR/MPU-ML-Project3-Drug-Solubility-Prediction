@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/editorial.css">
   <link rel="stylesheet" href="css/charts.css">
+  <link rel="stylesheet" href="css/polish.css">
   <script src="js/chart-data.js" defer></script>
   <script src="js/benchmark.js" defer></script>
   <script src="js/charts.js" defer></script>
@@ -50,11 +51,11 @@
             <span>Structure–temperature decomposition, gain selection and ablation</span></div>
           </a>
           <a href="#unit-3" data-jump="unit-3">
-            <b>03</b><div><h3>Method 2 · ExtraTrees–TabPFN</h3><p>Yaorong Huang · Slides 12–18</p>
+            <b>03</b><div><h3>Method 2 · ExtraTrees–TabPFN</h3><p>Yaorong Huang · Slides 12–20</p>
             <span>Pair features, parent weighting, fusion and experimental evidence</span></div>
           </a>
           <a href="#unit-4" data-jump="unit-4">
-            <b>04</b><div><h3>Application · SOLAR Studio</h3><p>Haoyang He · Slides 19–24</p>
+            <b>04</b><div><h3>Application · SOLAR Studio</h3><p>Haoyang He · Slides 21–26</p>
             <span>Inference, the recorded demonstration, verification and limits</span></div>
           </a>
         </div>
@@ -169,8 +170,50 @@
       <section class="slide" id="fusion" data-unit="3" data-title="Interactions, parent weighting and heterogeneous fusion" data-source="V2 §5, pp. 12–15 · fold-local features and inner-OOF weights" data-report-page="13" hidden>
         <p class="eyebrow">Unit 03 / Prediction model</p><h2>Interactions, parent weighting and heterogeneous fusion</h2>
 
-<div class="split figure-text"><div class="visual-panel formula-stack"><div><h3>Rich pair features</h3><img class="equation" src="assets/math/features.svg" alt="869 columns: drug, solvent, temperature, products and absolute differences."></div><div><h3>Parent-balanced training</h3><img class="equation" src="assets/math/weight.svg" alt="Inverse parent-count row weights."></div><div><h3>Convex blend</h3><img class="equation" src="assets/math/blend.svg" alt="Convex combination of ExtraTrees and TabPFN."></div></div>
-<div class="talk-points"><h3>Represent the molecule pair</h3><p>217 descriptors per molecule, temperature, products and differences: <b>869 inputs</b>.</p><h3>Balance the training influence</h3><p>Inverse-count weights give each parent the same total weight.</p><h3>Combine complementary learners</h3><p>Inner-fold predictions select the weights. The deployed blend uses <b>75% ExtraTrees + 25% TabPFN</b>.</p></div></div>
+<div class="method-overview">
+  <article><span class="method-step">01</span><div class="method-equation"><h3>Rich pair features</h3><img class="equation" src="assets/math/features.svg" alt="869 columns: drug, solvent, temperature, products and absolute differences."></div><div class="method-description"><h3>Represent the molecule pair</h3><p>217 descriptors per molecule, temperature, products and differences: <b>869 inputs</b>.</p></div></article>
+  <article><span class="method-step">02</span><div class="method-equation"><h3>Parent-balanced training</h3><img class="equation" src="assets/math/weight.svg" alt="Inverse parent-count row weights."></div><div class="method-description"><h3>Balance the training influence</h3><p>Inverse-count weights give each parent the same total weight.</p></div></article>
+  <article><span class="method-step">03</span><div class="method-equation"><h3>Convex blend</h3><img class="equation" src="assets/math/blend.svg" alt="Convex combination of ExtraTrees and TabPFN."></div><div class="method-description"><h3>Combine complementary learners</h3><p>Inner-fold predictions select the weights. The deployed blend uses <b>75% ExtraTrees + 25% TabPFN</b>.</p></div></article>
+</div>
+        <span class="slide-speaker">Presenter · Yaorong Huang · P2622902</span>
+      </section>
+      <section class="slide" id="branch-models" data-unit="3" data-title="Two branches learn from different representations" data-source="V2 §5 · deployed branch metadata · TabPFN adapter and rich tree implementation" data-report-page="13" hidden>
+        <p class="eyebrow">Unit 03 / Branch mechanisms</p>
+        <h2>Two branches learn from different representations</h2>
+        <div class="branch-input">Drug SMILES · solvent SMILES · temperature <span>Same prediction target: log₁₀ solubility</span></div>
+        <div class="branch-grid">
+          <article class="model-branch"><h3>ExtraTrees</h3><p class="branch-role">Products and gaps encode drug–solvent matching</p>
+            <ol class="mechanism-steps">
+              <li><b>869 features</b><span>217 drug + 217 solvent + temperature<br>+ 217 products + 217 absolute differences</span></li>
+              <li><b>Parent-balanced fitting</b><span>Training-only median imputation and zero-variance filtering; inverse-count row weights</span></li>
+              <li><b>Average randomised trees</b><span>Random feature subsets and split thresholds form diverse regression trees</span></li>
+            </ol>
+            <div class="branch-output">Tree prediction <b>f<sub>ET</sub>(x)</b></div>
+          </article>
+          <article class="model-branch"><h3>TabPFN v2</h3><p class="branch-role">Pretrained tabular inference</p>
+            <ol class="mechanism-steps">
+              <li><b>23 features in the deployed branch</b><span>11 drug + 11 solvent descriptors + temperature; representation selected on development data</span></li>
+              <li><b>Condition on training examples</b><span>A pretrained transformer uses labelled training rows as context for each new query</span></li>
+              <li><b>Predict from the context</b><span>No project-specific gradient fine-tuning; native inference has no sample-weight argument</span></li>
+            </ol>
+            <div class="branch-output">TabPFN prediction <b>f<sub>PFN</sub>(x)</b></div>
+          </article>
+        </div>
+        <p class="method-takeaway">Different representations and learners give the blend two distinct prediction sources.</p>
+        <span class="slide-speaker">Presenter · Yaorong Huang · P2622902</span>
+      </section>
+      <section class="slide" id="blend-selection" data-unit="3" data-title="Choose the blend on inner predictions, then refit" data-source="V2 §5 · evaluation-protocol.json · deployment/selection_frozen.json" data-report-page="14" hidden>
+        <p class="eyebrow">Unit 03 / Fusion procedure</p>
+        <h2>Choose the blend on inner predictions, then refit</h2>
+        <div class="selection-layout">
+          <ol class="selection-steps">
+            <li><span class="method-step">01</span><div><h3>Align inner out-of-fold predictions</h3><p>Each inner validation row gets one prediction from each branch, fitted on the other inner folds.</p></div></li>
+            <li><span class="method-step">02</span><div><h3>Search a convex weight</h3><p>Try α ∈ {0, 0.25, 0.50, 0.75, 1}. Minimise parent-equal MAE for <span class="selection-formula">(1 − α) f<sub>ET</sub> + α f<sub>PFN</sub>.</span></p></div></li>
+            <li><span class="method-step">03</span><div><h3>Refit both branches and combine</h3><p>Refit on the available training parents, freeze α, then predict the held-out outer parents.</p></div></li>
+          </ol>
+          <aside class="selection-result"><p class="eyebrow">Full-development deployment fit</p><div class="blend-ratio"><strong>0.75</strong><span>ExtraTrees</span><strong>0.25</strong><span>TabPFN</span></div><p>Deployment repeats selection on the full development set. Its α = 0.25 is separate from the outer-fold choices.</p><p class="legend">The shared parent-disjoint protocol was introduced in Unit 01. Here it governs branch and weight selection.</p></aside>
+        </div>
+        <p class="method-takeaway">Outer outcomes assess the selected procedure; they do not choose its weight.</p>
         <span class="slide-speaker">Presenter · Yaorong Huang · P2622902</span>
       </section>
       <section class="slide" id="ablation" data-unit="3" data-title="Feature enhancement and fusion lower parent error" data-source="V2 §§6.2–6.5, pp. 16–19 · unrounded paired and seed exports" data-report-page="17" hidden>
@@ -276,8 +319,8 @@
       </section>
       <footer class="transport">
         <a id="slide-source" href="assets/evidence/report-v2.pdf" target="_blank" rel="noopener">V2 report</a>
-        <div class="progress" id="progress" role="progressbar" aria-label="Slide progress" aria-valuemin="0" aria-valuemax="24" aria-valuenow="1"><span></span></div>
-        <div class="navigation"><button id="prev" type="button" aria-label="Previous slide">Previous</button><output id="page-count" aria-live="polite">01 / 24</output><button id="next" type="button" aria-label="Next slide">Next</button></div>
+        <div class="progress" id="progress" role="progressbar" aria-label="Slide progress" aria-valuemin="0" aria-valuemax="26" aria-valuenow="1"><span></span></div>
+        <div class="navigation"><button id="prev" type="button" aria-label="Previous slide">Previous</button><output id="page-count" aria-live="polite">01 / 26</output><button id="next" type="button" aria-label="Next slide">Next</button></div>
       </footer>
       <dialog id="contents-dialog"><div class="dialog-head"><h2>Contents</h2><form method="dialog"><button>Close</button></form></div><nav class="contents-grid" aria-label="Slide list" id="contents-list"></nav></dialog>
       <dialog id="zoom-dialog" class="media-dialog"><div class="dialog-head"><p id="zoom-label">Source figure</p><form method="dialog"><button>Close</button></form></div><img id="zoom-image" alt=""></dialog>

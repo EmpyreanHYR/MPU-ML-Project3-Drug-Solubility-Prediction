@@ -1,0 +1,147 @@
+/* Projection polish informed by unslop, Damir Sokolovsky (@heydamir), CC BY 4.0.
+   Preserve content and section order. Keep scientific graphics as the focus. */
+:root {
+  --navy: #f8f9f6;
+  --panel: #f0f3ef;
+  --panel-light: #e9eeea;
+  --line: #d7dfda;
+  --muted: #53656a;
+  color: #183139;
+  background: var(--navy);
+}
+body { font-weight: 400; }
+h1, h2, h3 { font-weight: 500; }
+b, strong { font-weight: 600; }
+.deck, .masthead { background: var(--navy); }
+.slide { padding-inline: 48px; font-size: 21px; line-height: 1.4; }
+.slide h2 { font-size: 36px; line-height: 1.16; margin-bottom: 24px; letter-spacing: -.02em; }
+h3 { font-size: 23px; line-height: 1.24; }
+.eyebrow, .kicker, .step-label {
+  color: var(--muted); font-size: 14px; font-weight: 500;
+  text-transform: none; letter-spacing: 0; margin-bottom: 12px;
+}
+.slide-speaker { right: 48px; bottom: 12px; color: var(--muted); font-size: 14px; font-weight: 400; }
+.masthead { height: 56px; padding-inline: 40px; border-color: var(--line); }
+.masthead > a { font-size: 22px; font-weight: 600; }
+.masthead a span { font-weight: 500; letter-spacing: .02em; }
+.masthead button, .masthead .studio-online {
+  min-height: 32px; padding: 4px 12px; font-size: 14px; font-weight: 500;
+}
+.masthead button { border-color: transparent; }
+.masthead .studio-online { background: transparent; border-color: var(--line); color: #006c67; }
+.masthead .studio-online:hover { background: #e9eeea; }
+.transport { height: 48px; padding-inline: 40px; background: var(--navy); color: #183139; border-color: var(--line); gap: 16px; }
+#slide-source { color: var(--muted); font-size: 12px; text-decoration: none; max-width: 680px; }
+.progress { flex-basis: 128px; height: 2px; background: #d7dfda; }
+.progress span { background: var(--teal); }
+.transport button, #next { font-weight: 500; color: #183139; background: transparent; border-color: var(--line); }
+.transport button:hover:not(:disabled), #next:hover:not(:disabled) { background: #e9eeea; }
+.navigation { gap: 12px; }
+#page-count { font-size: 14px; }
+.legend, figcaption, .interaction-hint { font-size: 15px; line-height: 1.4; color: var(--muted); }
+.protocol-label { margin-bottom: 16px; color: var(--muted); font-size: 17px; }
+.visual-panel { padding: 24px; background: #f0f3ef; border-color: transparent; }
+.chart-layout, .radar-layout { gap: 40px; }
+.chart-copy { font-size: 20px; line-height: 1.4; }
+.chart-copy h3 { font-size: 21px; margin-block: 24px 8px; }
+.chart-copy h3:first-child { margin-top: 0; }
+.chart-copy .hero-stat b { font-size: 56px; font-weight: 500; }
+.stats div { border: 0; padding: 8px 0; }
+.stats b, .readouts b, .fold-readouts b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.chart-copy .stats { gap: 16px; margin-block: 16px; }
+.chart-copy .stats b { color: #183139; }
+.readouts { gap: 0; }
+.readouts > div { padding-block: 8px; border-color: var(--line); }
+.readouts b { color: #183139; }
+.fold-readouts { gap: 12px; }
+.fold-readouts b { color: #183139; font-size: 22px; }
+.data-footnote { gap: 24px; margin-top: 24px; padding-top: 16px; }
+.pipeline span { background: transparent; border-color: var(--line); }
+.pipeline-vertical span { min-height: 48px; padding: 8px 12px; }
+.unit-agenda { gap: 24px 40px; margin-block: 24px; }
+.unit-agenda > a { gap: 24px; padding-block: 16px; }
+.unit-agenda b, .unit-numeral, .summary-number { color: #496b68; font-weight: 500; }
+.unit-divider { gap: 48px; margin-block: 64px; }
+.unit-divider h2 { font-size: 48px; }
+.unit-divider .lead { font-size: 26px; }
+.cover h1 { font-weight: 500; }
+.cover h1 em { font-style: normal; font-weight: 500; }
+.cover-evidence strong { font-weight: 500; }
+.cover-quantity { font-size: 20px; }
+.calibration-grid { gap: 48px; }
+.calibration-grid h3 { font-size: 22px; }
+.calibration-grid .correction { margin-top: 16px; }
+.closing-summary { gap: 40px; }
+.closing-summary article { padding-top: 16px; }
+.closing-summary h3 { margin-block: 16px; }
+.metrics-table thead, .metrics-table tbody tr:nth-child(2n) { background: #f0f3ef; }
+.metrics-table .is-winner { background: #e8f0eb; }
+.risk { background: #f6eee7; border-color: #d7bba5; }
+.data-chart { font-family: "Segoe UI", Arial, sans-serif; }
+.data-chart text { font-weight: 400; }
+.data-chart text[font-weight] { font-weight: 500; }
+.chart-tooltip { box-shadow: none; border-radius: 4px; }
+
+/* Keep each equation beside its explanation, rather than making readers
+   match two disconnected stacks. Every original heading and paragraph stays. */
+.method-overview { display: grid; gap: 0; }
+.method-overview article { display: grid; grid-template-columns: 40px 480px 1fr; gap: 24px; align-items: center; padding-block: 20px; }
+.method-overview article + article { border-top: 1px solid var(--line); }
+.method-step { color: #667b7d; font-size: 20px; font-weight: 400; font-variant-numeric: tabular-nums; align-self: start; padding-top: 4px; }
+.method-equation h3 { font-size: 18px; color: var(--muted); margin-bottom: 12px; }
+.method-equation img { max-width: 100%; height: 36px; display: block; object-fit: contain; object-position: left; }
+.method-description h3 { font-size: 22px; margin-bottom: 8px; }
+.method-description p { font-size: 20px; line-height: 1.4; margin: 0; }
+.method-overview article:last-child .method-equation { color: var(--teal); }
+
+/* The two added pages explain this member's method, without repeating the
+   shared data protocol, SOLAR-H derivation or the application walkthrough. */
+.branch-input { display: flex; justify-content: space-between; gap: 24px; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--line); font-size: 20px; }
+.branch-input span { color: var(--muted); font-size: 17px; }
+.branch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.model-branch h3 { margin-bottom: 4px; font-size: 26px; }
+.branch-role { color: var(--muted); font-size: 17px; margin-bottom: 20px; }
+.mechanism-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 20px; }
+.mechanism-steps li { display: grid; gap: 4px; }
+.mechanism-steps b { font-size: 20px; }
+.mechanism-steps span { color: #42575c; font-size: 18px; line-height: 1.35; }
+.branch-output { display: flex; justify-content: space-between; border-top: 1px solid var(--line); margin-top: 20px; padding-top: 12px; font-size: 19px; }
+.branch-output b { color: var(--teal); font-size: 22px; }
+.method-takeaway { margin: 24px 0 0; font-size: 20px; color: #006c67; }
+.selection-layout { display: grid; grid-template-columns: 1.65fr 1fr; gap: 56px; }
+.selection-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 28px; }
+.selection-steps li { display: grid; grid-template-columns: 32px 1fr; gap: 16px; }
+.selection-steps h3 { font-size: 22px; margin-bottom: 8px; }
+.selection-steps p { font-size: 20px; margin: 0; }
+.selection-formula { white-space: nowrap; }
+.selection-result { align-self: stretch; border-left: 1px solid var(--line); padding-left: 32px; }
+.selection-result > p { font-size: 19px; }
+.selection-result > .eyebrow { font-size: 15px; margin-bottom: 24px; }
+.selection-result > .legend { font-size: 16px; }
+.blend-ratio { display: grid; grid-template-columns: 104px 1fr; align-items: baseline; gap: 12px 16px; margin-bottom: 24px; }
+.blend-ratio strong { font-size: 48px; font-weight: 500; color: var(--teal); line-height: 1; font-variant-numeric: tabular-nums; }
+.blend-ratio span { color: #42575c; font-size: 20px; }
+
+@media screen {
+  .slide:not(.cover-slide) { padding-block: 24px 40px; }
+  #opening .cover { height: calc(100% - 24px); }
+  #distributions .distribution-grid .data-chart { max-height: 300px; }
+  #solar-ablation > .native-figure .data-chart { max-height: 304px; }
+  #performance .data-chart { max-height: 368px; }
+  #calibration .data-chart { max-height: 216px; }
+  #branch-models h2 { margin-bottom: 16px; }
+}
+/* Compact the branch internals while keeping their labels readable at 720p. */
+.branch-input { padding-bottom: 8px; margin-bottom: 12px; }
+.branch-role { margin-bottom: 12px; }
+.mechanism-steps { gap: 12px; }
+.mechanism-steps b { font-size: 19px; }
+.mechanism-steps span { font-size: 17px; line-height: 1.3; }
+.branch-output { margin-top: 12px; padding-top: 8px; }
+#branch-models .method-takeaway { font-size: 18px; margin-top: 12px; }
+@media print {
+  #opening .cover { min-height: 0; height: 536px; }
+  .slide, .slide.backup, .slide[hidden] { padding: 48px 48px 72px; background: var(--navy); }
+  .slide::after, .slide:not(.backup)::after { background: var(--navy); color: var(--muted); border-top: 1px solid var(--line); padding: 16px 48px; font-size: 12px; }
+  .slide .slide-speaker { bottom: 52px; color: var(--muted); font-size: 12px; }
+}

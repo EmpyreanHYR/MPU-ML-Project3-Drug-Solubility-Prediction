@@ -1,0 +1,50 @@
+{
+  "scope": "Implementation facts for the two added method slides; existing evaluation results are unchanged.",
+  "sources": [
+    {
+      "path": "output/combination_v3/tabpfn_nested/deployment/TabPFN_ExtraTreesBlend_metadata.json",
+      "sha256": "5ebf896e7e18a88abc65b5e2695c215df1a2325bbdff86dd01bdbe03e907a97c"
+    },
+    {
+      "path": "output/combination_v3/tabpfn_nested/deployment/selection_frozen.json",
+      "sha256": "0ab61cf99aa71fed31e5bcc1505cd186d2ee609210b77dc59cc26c3f95ef24a3"
+    },
+    {
+      "path": "huangyaorong/experimental_v3/tree_models.py",
+      "sha256": "cc5c4e9d5e4002b5ee138295e1da8a5aa549aceca5c4ef38d1da054def62ed70"
+    },
+    {
+      "path": "huangyaorong/experimental_tabpfn_v3/adapter.py",
+      "sha256": "b010d4f58026d2030b5d5acf3ff9cf11ab056dfbbc59d13508479d75e36144c0"
+    },
+    {
+      "path": "src/features.py",
+      "sha256": "3e7405a979057107949d22f32c6090623579fa9af1adfa0edba21b0f7a0bd2e2"
+    }
+  ],
+  "deployed_params": {
+    "TabPFN": {
+      "representation": "small",
+      "n_estimators": 2
+    },
+    "RichExtraTrees": {
+      "family": "extra",
+      "representation": "interaction",
+      "weight_power": 1.0,
+      "iterations": 300,
+      "depth": null,
+      "min_samples_leaf": 2,
+      "max_features": 0.7
+    }
+  },
+  "deployed_weights": {
+    "TabPFN": 0.25,
+    "RichExtraTrees": 0.75
+  },
+  "tree_features_before_filtering": 869,
+  "tabpfn_features_in_selected_small_representation": 23,
+  "tree_sample_weight": "inverse parent record count; weight_power=1.0",
+  "tabpfn_sample_weight_supported": false,
+  "weight_selection": "aligned inner OOF; parent macro MAE; nonnegative weights summing to one, grid step 0.25",
+  "deployment_selection": "full development parents; separate from fold-specific selections"
+}

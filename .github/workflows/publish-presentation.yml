@@ -46,6 +46,7 @@ jobs:
           mkdir -p _site/presentation
           cp website/index.html _site/index.html
           cp presentation/index.html _site/presentation/
+          cp presentation/Drug-Solubility-Presentation-v2.pdf _site/presentation/
           cp -R presentation/assets presentation/css presentation/js presentation/notes _site/presentation/
           # Fail the build instead of publishing a site with missing pieces: the
           # deck's video, PDF and charts, and the speaker-notes window that the
@@ -53,6 +54,8 @@ jobs:
           for f in index.html \
                    presentation/index.html \
                    presentation/css/style.css \
+                   presentation/css/polish.css \
+                   presentation/Drug-Solubility-Presentation-v2.pdf \
                    presentation/js/presentation.js \
                    presentation/js/charts.js \
                    presentation/notes/presenter.html \

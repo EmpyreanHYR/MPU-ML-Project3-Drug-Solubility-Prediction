@@ -36,6 +36,7 @@ PRESENTATION = ROOT / "presentation"
 # material, the local launcher or build tooling and is not uploaded.
 RUNTIME_ENTRIES = (
     "index.html",
+    "Drug-Solubility-Presentation-v2.pdf",
     "assets",
     "css",
     "js",
@@ -46,6 +47,8 @@ RUNTIME_ENTRIES = (
 REQUIRED = (
     "presentation/index.html",
     "presentation/css/style.css",
+    "presentation/css/polish.css",
+    "presentation/Drug-Solubility-Presentation-v2.pdf",
     "presentation/js/presentation.js",
     "presentation/js/charts.js",
     "presentation/notes/presenter.html",
