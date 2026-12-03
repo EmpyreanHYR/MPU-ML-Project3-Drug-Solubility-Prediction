@@ -2,6 +2,22 @@
 
 20 页：18 页英文主稿＋2 页答疑备用页。保留原学术版式与完整 SOLAR Studio 双语视频。英文讲稿共 1,095 词；以每分钟 100 词计，加上完整 1:59 视频和 45 秒翻页停顿，预计约 **13:41**，为 15 分钟限制预留约 1:19。
 
+## 云端与 Pages 部署
+
+与大数据课程项目相同，采用「静态首页指路 + 云端应用服务」的分工：
+
+- [项目首页](https://yaoronghuang.top/MPU-ML-Project3-Drug-Solubility-Prediction/)（`website/index.html`）部署在 GitHub Pages 根路径，提供课程汇报、SOLAR Studio 和仓库三个入口。
+- [云端汇报页](http://159.75.68.253:8502/presentation/) 与 [SOLAR Studio](http://159.75.68.253:8502/) 由服务器上的 `solar-studio` 服务提供，包括图表、视频、PDF 和独立讲稿窗口。
+- 推送 `website/**` 或 `presentation/**` 到 `main` 后，[Pages 工作流](../.github/workflows/publish-presentation.yml) 自动重新发布首页与汇报页。
+
+云端静态文件需要手动同步，完整 `presentation/` 目录（含 `notes/`）缺一不可：
+
+```sh
+uv run --frozen python -X utf8 scripts/package_presentation_deploy.py
+```
+
+生成 `output/cloud_presentation_<日期>/solar-presentation.tar.gz`（顶层为 `presentation/`）与 `部署说明.md`，按说明在腾讯云控制台登录服务器，备份后解压到部署根目录即可；纯静态更新无需重启服务。
+
 ## 打开与汇报
 
 双击 `index.html`。左右方向键或空格翻页，F 全屏，N 打开独立英文备注窗口，B 在主稿和答疑页间切换。投影时仅共享幻灯片标签页。

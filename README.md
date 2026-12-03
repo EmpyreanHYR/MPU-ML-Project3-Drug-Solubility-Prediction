@@ -8,7 +8,8 @@
 
 汇报材料放在 [presentation/](presentation/README.md)：
 
-- [**index.html**](presentation/index.html)（在线版：<https://empyreanhyr.github.io/MPU-ML-Project3-Drug-Solubility-Prediction/presentation/>）：20 页 HTML 幻灯片，18 页英文主稿 + 2 页答疑备用页，左右键翻页、F 全屏、N 打开备注窗口。
+- 在线入口：[**项目首页**](https://yaoronghuang.top/MPU-ML-Project3-Drug-Solubility-Prediction/)（汇报／SOLAR Studio／仓库三个入口）· [云端汇报页](http://159.75.68.253:8502/presentation/) · [GitHub Pages 汇报页](https://yaoronghuang.top/MPU-ML-Project3-Drug-Solubility-Prediction/presentation/)（旧地址 `empyreanhyr.github.io` 同样有效）。
+- [**index.html**](presentation/index.html)：20 页 HTML 幻灯片，18 页英文主稿 + 2 页答疑备用页，左右键翻页、F 全屏、N 打开备注窗口。
 - [Drug-Solubility-Presentation-v2.pdf](presentation/Drug-Solubility-Presentation-v2.pdf)：同一套幻灯片的离线 PDF。
 - 讲稿：[英文逐字稿与逐页时间](presentation/notes/speaker-notes-en.md)、[中文排练提示](presentation/notes/speaker-notes-zh.md)、[来源映射](presentation/notes/source-map.md)。
 - 素材：`assets/figures/` 数值图、`assets/math/` 公式图、`assets/screenshots/` 应用截图、`assets/video/` 双语系统录屏（第 16 页播放）。

@@ -9,6 +9,7 @@ on:
       # change the published charts even when presentation/ itself is untouched.
       - 'output/**'
       - 'datasets/**'
+      - 'website/**'
       - '.github/workflows/publish-presentation.yml'
   workflow_dispatch:
 
@@ -28,18 +29,38 @@ jobs:
     timeout-minutes: 25
     environment:
       name: github-pages
-      url: ${{ steps.deployment_attempt.outputs.page_url || steps.deployment.outputs.page_url }}presentation/
+      url: ${{ steps.deployment_attempt.outputs.page_url || steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: presentation
+          sparse-checkout: |
+            presentation
+            website
           persist-credentials: false
       - uses: actions/configure-pages@v5
-      - name: Collect presentation files
+      # Same layout as the completed MPU big-data project: the Pages root is a
+      # project home that links to everything, and the deck lives under
+      # /presentation/ so its relative asset paths keep working.
+      - name: Assemble site (project home + presentation)
         run: |
           mkdir -p _site/presentation
+          cp website/index.html _site/index.html
           cp presentation/index.html _site/presentation/
           cp -R presentation/assets presentation/css presentation/js presentation/notes _site/presentation/
+          # Fail the build instead of publishing a site with missing pieces: the
+          # deck's video, PDF and charts, and the speaker-notes window that the
+          # "N" key opens at notes/presenter.html.
+          for f in index.html \
+                   presentation/index.html \
+                   presentation/css/style.css \
+                   presentation/js/presentation.js \
+                   presentation/js/charts.js \
+                   presentation/notes/presenter.html \
+                   presentation/notes/speaker-notes.js \
+                   presentation/assets/video/SOLAR_Studio_Demo_Bilingual.mp4 \
+                   presentation/assets/evidence/report-v2.pdf; do
+            test -s "_site/$f" || { echo "::error::missing _site/$f"; exit 1; }
+          done
       - uses: actions/upload-pages-artifact@v3
         id: upload
         with:

@@ -84,6 +84,8 @@ async def rate_limit_middleware(request:Request,call_next):
     return await call_next(request)
 
 app.mount('/static',StaticFiles(directory=STATIC),name='static')
+if (ROOT/'presentation/index.html').is_file():
+    app.mount('/presentation',StaticFiles(directory=ROOT/'presentation',html=True),name='presentation')
 @app.get('/')
 def index():return FileResponse(STATIC/'index.html')
 
