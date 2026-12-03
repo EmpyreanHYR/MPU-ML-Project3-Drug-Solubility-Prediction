@@ -133,3 +133,26 @@ def test_caching_concurrency_and_rate_limiting():
     blocked=client.post('/api/predict',json=q,headers=headers)
     assert blocked.status_code==429
     assert blocked.headers.get('Retry-After')=='60'
+
+
+def test_port_lands_on_chooser_and_studio_keeps_its_own_urls():
+    studio=client.get('/static/index.html').text
+    portal=client.get('/static/portal.html').text
+
+    # "/" is the chooser, not Studio, and its links point where they claim to.
+    assert client.get('/').text==portal
+    assert client.get('/portal/').text==portal and client.get('/portal').text==portal
+    for target in ('href="/presentation/"','href="/?app=studio" target="_blank"','href="https://github.com/EmpyreanHYR/'):
+        assert target in portal
+
+    # Studio stays reachable at its own address, with its own document.
+    for path in ('/studio/','/studio','/?app=studio'):
+        r=client.get(path)
+        assert r.status_code==200 and r.text==studio and r.headers['cache-control']=='no-store', path
+
+    # The tab shell for /studio/ is derived from Studio, and only /studio/ documents.
+    sw=client.get('/static/sw.js')
+    assert sw.headers.get('service-worker-allowed')=='/'
+    assert "const SHELL = '/static/index.html'" in sw.text and "const SCOPE = '/studio/'" in sw.text
+    assert client.get('/static/favicon.svg').status_code==200
+    assert client.get('/presentation/').text==client.get('/presentation/index.html').text

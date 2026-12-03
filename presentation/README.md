@@ -7,7 +7,8 @@
 与大数据课程项目相同，采用「静态首页指路 + 云端应用服务」的分工：
 
 - [项目首页](https://yaoronghuang.top/MPU-ML-Project3-Drug-Solubility-Prediction/)（`website/index.html`）部署在 GitHub Pages 根路径，提供课程汇报、SOLAR Studio 和仓库三个入口。
-- [云端汇报页](http://159.75.68.253:8502/presentation/) 与 [SOLAR Studio](http://159.75.68.253:8502/) 由服务器上的 `solar-studio` 服务提供，包括图表、视频、PDF 和独立讲稿窗口。
+- [云端汇报页](http://159.75.68.253:8502/presentation/) 与 [SOLAR Studio](http://159.75.68.253:8502/?app=studio) 由服务器上的 `solar-studio` 服务提供，包括图表、视频、PDF 和独立讲稿窗口。
+- 云端端口根地址 <http://159.75.68.253:8502/> 是选择页：汇报在 `/presentation/`（同一标签页），Studio 在 `/?app=studio` 以**新标签页**打开，选择页标签保留；`/portal/` 可随时回到选择页。
 - 推送 `website/**` 或 `presentation/**` 到 `main` 后，[Pages 工作流](../.github/workflows/publish-presentation.yml) 自动重新发布首页与汇报页。
 
 云端静态文件需要手动同步，完整 `presentation/` 目录（含 `notes/`）缺一不可：

@@ -55,6 +55,8 @@ REQUIRED = (
 )
 
 CLOUD_ROOT = "http://159.75.68.253:8502"
+# The server's landing page; Studio sits behind ?app=studio on the same origin.
+CLOUD_STUDIO = CLOUD_ROOT + "/?app=studio"
 PAGES_ROOT = "https://yaoronghuang.top/MPU-ML-Project3-Drug-Solubility-Prediction"
 
 
@@ -134,7 +136,9 @@ def write_guide(output: Path, report: dict) -> Path:
 生成时间：{report["built_at"]}
 压缩包：`solar-presentation.tar.gz`（{report["archive_bytes"] / 1_048_576:.1f} MB，SHA-256 `{report["archive_sha256"]}`）
 
+端口根地址（选择页）：{CLOUD_ROOT}/
 云端汇报页：{CLOUD_ROOT}/presentation/
+云端 SOLAR Studio：{CLOUD_STUDIO}
 GitHub Pages：{PAGES_ROOT}/presentation/
 
 ## 一、上传到云服务器
@@ -147,9 +151,14 @@ GitHub Pages：{PAGES_ROOT}/presentation/
    仓库根目录下必须有 `presentation/`；服务端 `hehaoyang/webapp/server.py` 已包含：
 
    ```python
-   if (ROOT/'presentation/index.html').is_file():
+   if presentation_deployed():
        app.mount('/presentation',StaticFiles(directory=ROOT/'presentation',html=True),name='presentation')
    ```
+
+   同一文件还实现了端口选择页（`/` 与 `/portal/` 显示 `static/portal.html`）和
+   `/?app=studio`、`/studio/` 两个 Studio 入口；首次部署这版 `server.py` 与
+   `hehaoyang/webapp/static/` 下的 `portal.html` 与 `sw.js` 时，需要
+   `systemctl restart solar-studio`。
 
    解压命令（以 `/opt/mpu-demos` 为例，按服务器实际路径调整）：
 
@@ -167,7 +176,7 @@ GitHub Pages：{PAGES_ROOT}/presentation/
 - {CLOUD_ROOT}/presentation/ 返回 200，且 `presentation/index.html` SHA-256 为 `{index_sha}`
 - {CLOUD_ROOT}/presentation/notes/presenter.html 返回 200（讲稿窗口依赖此文件）
 - {CLOUD_ROOT}/presentation/assets/video/SOLAR_Studio_Demo_Bilingual.mp4 返回 200
-- {CLOUD_ROOT}/api/health 返回 `status: ok`、`models: 14`
+- {CLOUD_ROOT} 选择页 200、{CLOUD_STUDIO} 返回 Studio、{CLOUD_ROOT}/api/health 返回 `status: ok`、`models: 14`
 
 ## 三、GitHub Pages 侧
 

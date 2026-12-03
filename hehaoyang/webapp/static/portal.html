@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111619">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<title>SOLAR · 药物溶解度预测项目入口</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#111619;color:#eef1ed}
+body{max-width:760px;margin:12vh auto;padding:24px}
+small{color:#bddd8c;letter-spacing:.16em}
+header{margin:12px 0 28px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand svg{flex:none}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.2;margin:0}
+p{color:#b9c1c4;line-height:1.8;margin:16px 0}
+nav{display:grid;gap:16px;margin:36px 0}
+a.card{display:block;padding:24px;border:1px solid #465048;border-radius:12px;color:inherit;text-decoration:none}
+a.card:hover,a.card:focus-visible{border-color:#bddd8c;outline:none}
+a.card strong{font-size:22px}
+a.card strong em{font-style:normal;color:#bddd8c}
+a.card span{display:block;color:#b9c1c4;margin-top:8px}
+a.card p{margin:8px 0 0;color:#8f9a96;font-size:14px}
+footer{font-size:14px;color:#a2abad;line-height:1.9}
+footer a{color:inherit;text-decoration:underline}
+.kv{display:flex;flex-wrap:wrap;gap:8px 20px;color:#a2abad;font-size:14px;margin-top:12px}
+.kv b{color:#eef1ed;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+  <small>MPU · MACHINE LEARNING PROJECT</small>
+  <header>
+    <div class="brand">
+      <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+        <rect width="52" height="52" rx="12" fill="#1b2422" stroke="#465048"/>
+        <text x="26" y="34" text-anchor="middle" font-family="system-ui,sans-serif" font-size="24" font-weight="700" fill="#bddd8c">S</text>
+        <circle cx="38" cy="30" r="3" fill="#bddd8c"/>
+      </svg>
+      <h1>SOLAR<br>药物条件溶解度预测</h1>
+    </div>
+    <div class="kv"><span>ExtraTrees–TabPFN 主融合</span><span>母体等权 MAE <b>0.6668</b></span><span>逐行 <b>MAE 0.6510 · R² 0.5234</b></span></div>
+    <p>选择下面的入口。SOLAR Studio 会打开在独立标签页中，本页保留在此标签页，可随时来回切换。</p>
+  </header>
+  <nav aria-label="项目入口">
+    <a class="card" href="/presentation/"><strong>打开课程汇报 <em>→</em></strong><span>20 页 HTML 幻灯片（18 页英文主稿＋2 页答疑），包含 SOLAR Studio 双语演示视频。</span><p>同一标签页打开 · 左右键翻页 · F 全屏 · N 讲稿窗口</p></a>
+    <a class="card" href="/?app=studio" target="_blank" rel="noopener"><strong>打开 SOLAR Studio <em>↗</em></strong><span>单点预测、模型对比、溶剂筛选与批量 CSV。</span><p>新标签页打开 · 需服务器在线的实时推理</p></a>
+    <a class="card" href="https://github.com/EmpyreanHYR/MPU-ML-Project3-Drug-Solubility-Prediction"><strong>GitHub 仓库 <em>↗</em></strong><span>源代码、实验结果及复现说明。</span><p>新标签页打开</p></a>
+  </nav>
+  <footer>
+    同一个实例的 <a href="/presentation/">/presentation/</a> 直接打开汇报，<a href="/?app=studio">/?app=studio</a> 直接打开 SOLAR Studio，<a href="/portal/">/portal/</a> 回到本页。<br>
+    汇报页为静态资源，可直接从本服务器加载；GitHub Pages 同步镜像见
+    <a href="https://yaoronghuang.top/MPU-ML-Project3-Drug-Solubility-Prediction/">项目首页</a>。
+  </footer>
+</body>
+</html>
