@@ -157,9 +157,13 @@ GitHub Pages：{PAGES_ROOT}/presentation/
    ```
 
    同一文件还实现了端口选择页（`/` 与 `/portal/` 显示 `static/portal.html`）和
-   `/?app=studio`、`/studio/` 两个 Studio 入口；首次部署这版 `server.py` 与
-   `hehaoyang/webapp/static/` 下的 `portal.html` 与 `sw.js` 时，需要
-   `systemctl restart solar-studio`。
+   `/?app=studio`、`/studio/` 两个 Studio 入口，依赖 `hehaoyang/webapp/static/` 下的
+   `portal.html` 与 `sw.js`。二者任一改动都需要 `systemctl restart solar-studio`。
+
+   2026-12-03 已在 Ubuntu 之外的 OpenCloudOS 9.4 实例 `159.75.68.253` 上完成部署：
+   `server.py` 由原始版本 + 选择页补丁合并而成（备份在
+   `/opt/mpu-demos/backups/server-live-20261203-1724.py`），静态文件属主为 `mpu-demo`。
+   Ubuntu 服务器若仍无 `presentation/` 目录，仍按下面步骤解压。
 
    解压命令（以 `/opt/mpu-demos` 为例，按服务器实际路径调整）：
 
