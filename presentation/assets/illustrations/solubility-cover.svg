@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="304" viewBox="0 0 440 304" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">From molecular structure to solubility</title>
+  <desc id="desc">Conceptual line illustration of a molecular structure, a solvent flask with dispersed solute particles, and a thermometer. Structure and experimental conditions enter log-solubility prediction.</desc>
+  <defs>
+    <clipPath id="flask-body"><path d="M204 77v47l-48 83c-8 14 2 31 18 31h111c16 0 26-17 18-31l-48-83V77Z"/></clipPath>
+    <marker id="arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="m1 1 5 3-5 3" stroke="#77948e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  </defs>
+  <ellipse cx="232" cy="154" rx="118" ry="115" fill="#edf3ef"/>
+  <path d="M131 76c29 0 45 7 61 22" stroke="#77948e" stroke-width="1.5" stroke-dasharray="4 6" marker-end="url(#arrow)"/>
+  <path d="M343 163h-26" stroke="#b9a38a" stroke-width="1.5" stroke-dasharray="4 6"/>
+
+  <!-- Molecular structure glyph: a schematic, without a named compound. -->
+  <g stroke="#456961" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m48 48 27-16 27 16v31L75 95 48 79Z"/>
+    <path d="M55 53v21m7-29 13-7m21 16v19M75 88l-17-9M48 48 27 36m75 43 21 12"/>
+  </g>
+  <circle cx="27" cy="36" r="5" fill="#b77c49"/>
+  <circle cx="123" cy="91" r="5" fill="#007b70"/>
+  <text x="75" y="122" text-anchor="middle" fill="#53656a" font-family="Arial, sans-serif" font-size="15">Drug structure</text>
+
+  <!-- Flask and dispersed particles depict a drug–solvent system. -->
+  <g clip-path="url(#flask-body)">
+    <path d="M141 173c25-13 49 13 77 0s51-12 96 2v70H141Z" fill="#c7e0d7"/>
+    <path d="M151 197c25-10 41 9 68 1s55-6 87 1v46H151Z" fill="#b5d7ca" opacity=".6"/>
+    <g fill="#007b70">
+      <circle cx="184" cy="203" r="5"/><circle cx="235" cy="191" r="4"/>
+      <circle cx="272" cy="213" r="5"/><circle cx="220" cy="220" r="4"/>
+    </g>
+    <g fill="#b77c49"><circle cx="202" cy="188" r="4"/><circle cx="250" cy="223" r="4"/></g>
+    <g stroke="#f8f9f6" stroke-width="1.5" stroke-linecap="round"><path d="m184 203 18-15m33 3 15 32m-30-3 30 3"/></g>
+  </g>
+  <path d="M204 77v47l-48 83c-8 14 2 31 18 31h111c16 0 26-17 18-31l-48-83V77" stroke="#345b52" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M198 77h63M207 85h45M272 185h13m-6 18h15m-7 18h13" stroke="#345b52" stroke-width="2" stroke-linecap="round"/>
+  <path d="M214 96v29l-29 50" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+  <text x="230" y="263" text-anchor="middle" fill="#53656a" font-family="Arial, sans-serif" font-size="15">Solvent</text>
+
+  <!-- Thermometer is a condition icon, with no invented numeric reading. -->
+  <path d="M363 91a9 9 0 0 1 18 0v94a19 19 0 1 1-18 0Z" fill="#f8f9f6" stroke="#8b6848" stroke-width="2.4"/>
+  <path d="M372 123v73" stroke="#b77c49" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="372" cy="202" r="10" fill="#b77c49"/>
+  <path d="M385 112h9m-9 20h6m-6 20h9m-9 20h6" stroke="#8b6848" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="372" y="245" text-anchor="middle" fill="#53656a" font-family="Arial, sans-serif" font-size="15">Temperature</text>
+
+  <path d="M155 290h29" stroke="#007b70" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="197" y="296" fill="#006c67" font-family="Arial, sans-serif" font-size="18">Predict log₁₀ S</text>
+</svg>

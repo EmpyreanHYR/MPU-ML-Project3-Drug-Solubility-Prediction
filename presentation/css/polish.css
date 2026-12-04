@@ -68,6 +68,18 @@ h3 { font-size: 23px; line-height: 1.24; }
 .cover h1 em { font-style: normal; font-weight: 500; }
 .cover-evidence strong { font-weight: 500; }
 .cover-quantity { font-size: 20px; }
+.cover-side { display: grid; gap: 16px; align-content: center; min-width: 0; }
+.cover-science { margin: 0; }
+.cover-science img { display: block; width: 100%; height: auto; }
+.cover-side .cover-evidence {
+  display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 20px;
+  border: 0; border-top: 1px solid var(--line); border-radius: 0;
+  background: transparent; padding: 16px 0 0;
+}
+.cover-side .cover-evidence .eyebrow { grid-column: 1 / -1; margin-bottom: 4px; }
+.cover-side .cover-evidence strong { font-size: 52px; letter-spacing: -.04em; }
+.cover-side .cover-quantity { margin: 0; font-size: 17px; }
+.cover-side .cover-evidence p { grid-column: 1 / -1; margin: 4px 0 0; font-size: 16px; }
 .calibration-grid { gap: 48px; }
 .calibration-grid h3 { font-size: 22px; }
 .calibration-grid .correction { margin-top: 16px; }
