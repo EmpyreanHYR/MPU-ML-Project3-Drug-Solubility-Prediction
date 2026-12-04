@@ -21,6 +21,8 @@ uv run --frozen python -X utf8 scripts/package_presentation_deploy.py
 
 ## 打开与汇报
 
+Huang Yaorong 当前主讲稿是[精简中英对照 TXT](notes/YaorongHuang-script-bilingual.txt)，覆盖第12–20页；按 N 打开的备注窗口已同步此稿。此前约900词的完整稿保留在 `Q&A/` 作为讲解参考。
+
 双击 `index.html`。左右方向键或空格翻页，F 全屏，N 打开独立备注窗口。投影时仅共享幻灯片标签页。
 
 - [英文逐字稿与逐页时间](notes/speaker-notes-en.md)：只讲每页重点，不逐项朗读所有图表标签。

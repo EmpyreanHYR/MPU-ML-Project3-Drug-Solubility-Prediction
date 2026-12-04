@@ -1,0 +1,1424 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Huang Yaorong · 逐页要素详解与答辩（中英对照）</title><style>
+@font-face{font-family:NotoSC;src:url('../assets/fonts/NotoSansSC-Regular.ttf') format('truetype');font-weight:100 900}
+*{box-sizing:border-box}html{color:#183139;background:#edf0ed}body{font-family:Arial,NotoSC,'PingFang SC',sans-serif;font-size:15px;line-height:1.65;margin:32px auto;max-width:1100px;padding:48px 56px;background:#fff}h1,h2,h3{font-weight:600;line-height:1.35;break-after:avoid}h1{font-size:30px;margin:0 0 20px}h2{font-size:23px;color:#006c67;border-top:1px solid #d5dfd9;padding-top:20px;margin-top:44px}h3{font-size:17px;margin:26px 0 12px}p{margin:10px 0 15px}strong{font-weight:600}a{color:#006c67;text-underline-offset:3px;overflow-wrap:anywhere}.bilingual{table-layout:fixed}.bilingual th:first-child{width:21%}.bilingual th:nth-child(2),.bilingual th:nth-child(3){width:39.5%}.qa-pair{break-inside:avoid}table{border-collapse:collapse;width:100%;font-size:13px;margin:18px 0 24px;line-height:1.55}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #d8dfdb;padding:9px 10px;overflow-wrap:anywhere}thead{display:table-header-group;background:#eef3ef}th{font-weight:600}tr{break-inside:avoid}td:first-child{font-weight:500}code{font-family:Arial,NotoSC,sans-serif;white-space:normal;background:#f0f3ef;padding:2px 4px;border-radius:2px;overflow-wrap:anywhere}ul,ol{padding-left:24px}li{margin:8px 0}p,li{orphans:3;widows:3}h2+p{break-before:avoid}.book-meta{font-size:12px;color:#53656a;border-bottom:1px solid #d8dfdb;padding-bottom:14px;margin-bottom:28px}.print-button{position:fixed;right:24px;top:16px;background:#006c67;color:#fff;border:0;border-radius:4px;padding:10px 20px;cursor:pointer}
+@page{size:A4;margin:16mm 15mm 18mm}
+@media print{.handbook h2{break-before:auto;margin-top:20pt;padding-top:8pt;border-top:1px solid #d8dfdb}html{background:#fff}body{font-size:10.5pt;line-height:1.6;max-width:none;margin:0;padding:0}h1{font-size:23pt}h2{font-size:17pt;break-before:page;margin-top:0;padding-top:0;border-top:0}h3{font-size:12pt;margin-top:16pt}p{margin:7pt 0 10pt}table{font-size:9pt;line-height:1.5;margin:12pt 0 16pt}th,td{padding:6pt 5pt}tr{break-inside:avoid}a{color:inherit;text-decoration:none}thead{background:#edf2ee;print-color-adjust:exact;-webkit-print-color-adjust:exact}.print-button{display:none}.book-meta{font-size:9pt}code{background:transparent;padding:0}h2+h3{margin-top:12pt}}
+</style></head><body class="handbook"><button class="print-button" onclick="window.print()">打印 / Print</button><div class="book-meta">COMP6133 · Group 08 · Huang Yaorong · Slides 12–20 · 2026-12-04</div><h1 id="huang-yaorong">Huang Yaorong · 逐页要素详解与答辩（中英对照）</h1>
+<p>COMP6133 Group 08 · P2622902 · 2026-12-04</p>
+<p>对应当前 26 页汇报的第 <strong>12–20 页</strong>。每节依照页面上的阅读顺序解释标题、文字、公式、坐标、图例、数值与结论边界。先用配套《新版汇报稿》排练，再用本手册准备追问。这里的长答案用于理解，不要求在主讲时全部读出。</p>
+<p>This handbook follows slides 12–20 of the current 26-slide deck. It explains each substantive slide element and supplies bilingual answers to likely questions. The long explanations are preparation material, rather than additional spoken slide text.</p>
+<h2 id="_1">使用前先分清四种证据</h2>
+<table class="bilingual">
+<thead>
+<tr>
+<th>层级 / Level</th>
+<th>中文解释</th>
+<th>English explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>部署配置 / Deployment configuration</td>
+<td>完整开发集选参后拟合的具体模型：树 869 列起步、过滤后 665 列；TabPFN 选中 23 列；融合 0.75/0.25。用于解释部署模型怎样计算。</td>
+<td>A concrete fit selected on the full development set: 869 initial tree columns, 665 retained; 23 TabPFN columns; a 0.75/0.25 blend. It describes deployment arithmetic.</td>
+</tr>
+<tr>
+<td>外层验证流程 / Outer-validation procedure</td>
+<td>各外层折仅在自身训练母体中选表示、参数和权重，再预测该折未见母体。主表 0.6831、0.6827、0.6668 对应这种流程，不固定为部署配置。</td>
+<td>Each outer fold selects representations, parameters and weights within its own training parents, then predicts unseen parents. Main-table scores evaluate this procedure, not a fixed deployment configuration.</td>
+</tr>
+<tr>
+<td>固定权重扫描 / Fixed-weight scan</td>
+<td>使用同一套折外分支预测，让所有折共享一个给定 α；这是敏感性比较，不能拿它的外层最低点反选部署权重。</td>
+<td>A sensitivity comparison that applies a common α to out-of-fold branch predictions. Its best outer result cannot select the deployment weight.</td>
+</tr>
+<tr>
+<td>拟合案例与归因 / Fitted cases and attribution</td>
+<td>解释开发数据上的部署模型行为；不等于外层验证，更不等于独立保留测试。</td>
+<td>Describes a deployed fit on development examples. It is neither outer validation nor independent holdout evaluation.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>统一结论范围</strong>：本方法属于多轮开发后的探索性研究。共同协议包含 128 个开发母体、1507 行；33 个独立保留母体、397 行未用于本轮确认性评估。外层折中“未见母体”不等于这 33 个独立保留母体。</p>
+<p><strong>Scope</strong>: this is exploratory work after multiple development rounds. The common protocol uses 128 development parents and 1,507 rows; the separate 33-parent, 397-row holdout has not confirmed these results. Unseen parents in outer folds are not the independent holdout parents.</p>
+<h2 id="_2">所有页面共有的要素</h2>
+<table class="bilingual">
+<thead>
+<tr>
+<th>要素 / Element</th>
+<th>中文解释</th>
+<th>English explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>顶部 SOLAR、课程名与导航</td>
+<td>项目标识与翻页工具，不属于算法结构。Web UI 链接用于系统演示，由 Haoyang 展开；本部分不需要切换到应用。</td>
+<td>Project identity and navigation, rather than model components. Haoyang owns the application demonstration; this section can remain in the deck.</td>
+</tr>
+<tr>
+<td>Unit 03 与页面小标题</td>
+<td>表示第三个成员工作单元及本页任务。03 不是第三个模型或第三折。</td>
+<td>Identifies the third work unit and the page's role. It does not mean a third model or fold.</td>
+</tr>
+<tr>
+<td>Presenter 与 P2622902</td>
+<td>主讲人与学号，不是模型版本号、随机种子或实验编号。</td>
+<td>Presenter identity and student number, not a model version, seed or experiment ID.</td>
+</tr>
+<tr>
+<td>底部来源链接</td>
+<td>指向报告相关页；报告页码与幻灯片页码不同。方法新增页还依据源码与部署元数据。来源不是一条新的实验结论。</td>
+<td>Points to the relevant report page; report and slide numbers differ. Added method pages also use code and deployment metadata.</td>
+</tr>
+<tr>
+<td>页码、进度条、Previous / Next</td>
+<td>当前全套共 26 页；Huang 负责 12–20。调整浏览器比例不会改变算法和数值。</td>
+<td>The deck contains 26 slides; Huang presents 12–20. Browser scaling does not change model results.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-method-2-extratreestabpfn">第 12 页 · Method 2 · ExtraTrees–TabPFN</h2>
+<h3 id="_3">全部内容要素</h3>
+<table class="bilingual">
+<thead>
+<tr>
+<th>要素 / Element</th>
+<th>中文详解</th>
+<th>English explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Method 2</td>
+<td>第二条建模路线，与 Chunsheng 的 SOLAR-H 并列。不是“把 SOLAR-H 的输出再送入 TabPFN”，两者是不同方案。</td>
+<td>A second modelling route alongside SOLAR-H. It does not feed SOLAR-H predictions into TabPFN.</td>
+</tr>
+<tr>
+<td>ExtraTrees–TabPFN</td>
+<td>两个异质预测分支的加权集成。树集成本身已有多棵树，再与一个表格预训练模型分支融合。连字符不代表同一种新神经网络架构。</td>
+<td>A weighted ensemble of two different prediction branches. ExtraTrees already contains many trees; its output is blended with a pretrained tabular branch.</td>
+</tr>
+<tr>
+<td>Pair features</td>
+<td>一条记录同时描述药物、溶剂和温度。模型需要表示“这个药物在这个溶剂及条件下”的关系。不是只看药物名字。</td>
+<td>Each row describes a drug, solvent and temperature, so the representation must capture a conditional molecular pair rather than a drug name alone.</td>
+</tr>
+<tr>
+<td>Parent weighting</td>
+<td>用候选训练权重调节同一母体不同记录的影响。母体是共同协议中的药物分组，既不等于一行，也不等于一个药物–溶剂配对。</td>
+<td>Candidate training weights adjust the influence of records from the same drug parent. A parent is a drug group, not a row or a drug–solvent pair.</td>
+</tr>
+<tr>
+<td>Fusion and experimental evidence</td>
+<td>本部分同时讲方法与验证：如何组合、怎样选权、点估计与不确定性怎样读。不能只讲“两个模型平均效果好”。</td>
+<td>Covers both construction and evidence: combining predictions, selecting weights, interpreting point estimates and uncertainty.</td>
+</tr>
+<tr>
+<td>How does each change affect unseen-parent prediction?</td>
+<td>后面的阶段比较回答总体改进；局部 pilot 才能更有针对性地讨论单个设计。主表阶段差异不能自动证明每个组件独立贡献。</td>
+<td>Stage comparisons assess overall progress. Targeted pilots address individual design choices; main-table differences do not isolate every component.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_4">可能提问与双语回答</h3>
+<div class="qa-pair"><p><strong>12-1 你的工作与其他成员有什么区别？ / How is your part different from the others?</strong></p>
+<p>中文：我的部分把原始分子条件变成两种表格表示，构建树与 TabPFN 的分支，并用内层折外预测选择融合权重，再分析效果与模型依赖。数据与共同验证协议由 Jiayun 介绍，SOLAR-H 由 Chunsheng 介绍，系统接口由 Haoyang 介绍。</p>
+<p>English: I develop the two representations and prediction branches, select blend weights from inner out-of-fold predictions, and examine performance and model dependence. Jiayun introduces data and the shared protocol, Chunsheng covers SOLAR-H, and Haoyang covers the application.</p></div>
+<div class="qa-pair"><p><strong>12-2 你提出了新的 ExtraTrees 或 TabPFN 算法吗？ / Did you invent a new ExtraTrees or TabPFN algorithm?</strong></p>
+<p>中文：没有。我们使用已有学习器，项目工作是面向本任务的表示设计、母体层级训练与选参、融合和评估。不能把公开预训练模型称为我们从零训练的基础模型。</p>
+<p>English: No. We use established learners. Our project work concerns task-specific representations, parent-level training and selection, blending, and evaluation. The public pretrained foundation model was not trained from scratch by us.</p></div>
+<h2 id="13-interactions-parent-weighting-and-heterogeneous-fusion">第 13 页 · Interactions, parent weighting and heterogeneous fusion</h2>
+<h3 id="_5">全部内容要素</h3>
+<table class="bilingual">
+<thead>
+<tr>
+<th>要素 / Element</th>
+<th>中文详解</th>
+<th>English explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01 Rich pair features</td>
+<td>表示层的设计。与后两行的“训练记录怎么加权”和“预测怎么组合”属于不同层次，三种权重或表示概念不要混用。</td>
+<td>Representation design, distinct from weighting training records and combining predictions in the next two rows.</td>
+</tr>
+<tr>
+<td>D、S、T</td>
+<td>D 是药物描述符向量，S 是溶剂描述符向量，T 是温度标量。这里 S 在公式中表示 solvent vector；目标中的溶解度也常写 S，要根据上下文区分。</td>
+<td>D is the drug descriptor vector, S the solvent vector, and T scalar temperature. S here means solvent features; in log-solubility notation it can instead denote solubility.</td>
+</tr>
+<tr>
+<td>分号与 R⁸⁶⁹</td>
+<td>分号表示向量拼接，R⁸⁶⁹ 表示 869 维实数输入空间。不是矩阵乘法，也不是 869 条数据。</td>
+<td>Semicolons mean concatenation; R⁸⁶⁹ is a real-valued feature space with 869 columns, not 869 records.</td>
+</tr>
+<tr>
+<td>D ⊙ S</td>
+<td>Hadamard 逐元素乘积：第 j 项为 DⱼSⱼ，得到 217 项。不是对所有药物描述符与所有溶剂描述符做 217² 个交叉。它把对应性质的联合大小写成可分裂的坐标。</td>
+<td>Elementwise products DⱼSⱼ yield 217 columns, not all 217² cross-products. They expose joint values of corresponding properties as individual split coordinates.</td>
+</tr>
+<tr>
+<td>绝对差 abs(D − S)</td>
+<td>第 j 项为 abs(Dⱼ − Sⱼ)，得到 217 项，提供对应性质的差异大小。绝对值消去方向，但原始 D、S 块仍保留两侧身份；不能说整个表示因此对称。</td>
+<td>The 217 absolute differences encode mismatch magnitudes. They discard difference direction, but the original D and S blocks still preserve the two sides' identities.</td>
+</tr>
+<tr>
+<td>217 与 869</td>
+<td>当前描述符集合每侧 217 列；217 + 217 + 1 + 217 + 217 = 869。217 是本项目环境的 RDKit 描述符数，不是所有版本永远相同的常数。</td>
+<td>The project environment supplies 217 descriptors per molecule. Four blocks of 217 plus temperature give 869. Descriptor counts can vary with software versions.</td>
+</tr>
+<tr>
+<td>产品、差值的物理含义</td>
+<td>提供尺寸、极性等对应性质的匹配代理，不是直接测量溶剂化自由能、氢键能或晶格能。是否有预测价值仍需实验验证。当前 RichTree 主分支生成原始描述符乘积与绝对差，不能套用另一套归一化模型的实现来解释它。</td>
+<td>Matching proxies for properties such as size and polarity, not measured interaction energies. Predictive usefulness requires evidence. The main RichTree implementation uses raw descriptor products and differences.</td>
+</tr>
+<tr>
+<td>02 wᵢ ∝ n(gᵢ)⁻ᑫ</td>
+<td>i 是训练记录；gᵢ 是其母体；n(gᵢ) 是当前训练子集中该母体的记录数；q 是权重指数。∝ 允许统一归一化，不改变相对权重。</td>
+<td>i indexes a training row, gᵢ its parent, n(gᵢ) its count in the current training subset, and q the exponent. Proportionality allows a shared normalisation factor.</td>
+</tr>
+<tr>
+<td>q = 1 与母体等权</td>
+<td>同一母体的总权重为 n × 1/n = 1。教学例：100 行母体每行 0.01，2 行母体每行 0.5，两组总和都为 1。这是原理示例，不是本项目某两个药物的实测计数。</td>
+<td>At q = 1, each parent totals n × 1/n = 1. Illustratively, 100 rows weighted 0.01 and two rows weighted 0.5 each give equal parent totals. These are teaching counts.</td>
+</tr>
+<tr>
+<td>训练中的权重</td>
+<td>对树而言，权重影响加权分裂评价和叶节点预测，不只是算指标时再修正。树默认平方误差准则；按母体等权评价 MAE 不等于树直接最小化 MAE。</td>
+<td>Weights affect tree split criteria and leaf predictions, not merely evaluation. The tree uses the default squared-error criterion; parent-equal MAE selection is a separate objective.</td>
+</tr>
+<tr>
+<td>03 Convex blend</td>
+<td>yhat(x) = (1 − α) fET(x) + α fPFN(x)，0 ≤ α ≤ 1。f 是两个分支的预测函数；α 始终是 TabPFN 权重。两项非负、和为 1，预测位于两支之间。</td>
+<td>The two prediction functions are combined with nonnegative weights summing to one. Alpha is always the TabPFN weight, and the blend lies between the two branch outputs.</td>
+</tr>
+<tr>
+<td>x 与两种输入</td>
+<td>x 代表同一原始药物–溶剂–温度条件。两个函数可以在内部使用不同特征映射，并不要求输入矩阵列数相同。</td>
+<td>x denotes the same raw query; the two functions may internally use different feature mappings and column counts.</td>
+</tr>
+<tr>
+<td>75% / 25%</td>
+<td>部署预测贡献的线性系数，不是样本比例、训练轮次、预测准确率或特征重要性。也不意味着 TabPFN 只参与四分之一记录。</td>
+<td>Prediction coefficients, not sample fractions, training allocation, accuracy or feature importance. Both branches predict every query.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_6">可能提问与双语回答</h3>
+<div class="qa-pair"><p><strong>13-1 树自己能学交互，为什么还显式构造？ / Why construct interactions if trees can learn them?</strong></p>
+<p>中文：树能通过多次轴向切分近似交互。显式乘积和差值使某些配对关系成为单个输入方向，可能用更少切分表达。但这是一种归纳偏置，不保证普遍有效，也不能代替对照实验。</p>
+<p>English: Trees can approximate interactions through multiple axis-aligned splits. Explicit products and differences can expose some pair relations in one coordinate. This is an inductive bias with possible benefits, not a universal guarantee.</p></div>
+<div class="qa-pair"><p><strong>13-2 为什么不用重采样？ / Why use weights rather than resampling?</strong></p>
+<p>中文：树原生接受样本权重，可以调节母体影响而不复制或丢弃记录。不过小母体的噪声也可能被放大，因此 q 要作为内层候选，不应断言 q = 1 在每个折都最好。</p>
+<p>English: Native sample weights adjust parent influence without duplicating or discarding records. They can also amplify noise in small groups, so the exponent is selected internally rather than assumed optimal in every fold.</p></div>
+<div class="qa-pair"><p><strong>13-3 特征数比母体数多，是否必然过拟合？ / Do more features than parents necessarily cause overfitting?</strong></p>
+<p>中文：这提高了风险，但不直接决定结果。我们通过树随机化、叶节点限制、训练内预处理和母体分组验证控制与观察风险。不能把 1507 行当作 1507 个独立药物，也不能仅凭维度就宣称安全。</p>
+<p>English: It increases risk but does not determine the outcome. Randomisation, leaf constraints, training-only preprocessing and grouped validation help control and assess it. The 1,507 rows are not independent drug parents.</p></div>
+<div class="qa-pair"><p><strong>13-4 两种“权重”有什么不同？ / How do the two kinds of weights differ?</strong></p>
+<p>中文：wᵢ 调整训练记录的影响，α 调整训练后两个模型预测的贡献。一个作用于样本，一个作用于模型输出；TabPFN 不支持样本权重，不妨碍用母体等权指标选择它及其融合权重。</p>
+<p>English: Row weights adjust training-example influence; alpha adjusts the contribution of fitted prediction functions. Unsupported TabPFN sample weights do not prevent parent-equal model and blend selection.</p></div>
+<h2 id="14-two-branches-learn-from-different-representations">第 14 页 · Two branches learn from different representations</h2>
+<h3 id="_7">全部内容要素</h3>
+<table class="bilingual">
+<thead>
+<tr>
+<th>要素 / Element</th>
+<th>中文详解</th>
+<th>English explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Drug SMILES、solvent SMILES</td>
+<td>SMILES 是编码分子连接结构的字符串；经 RDKit 转成描述符后进入本项目模型，不是把字符直接交给语言模型。SMILES 能表示的结构不等于完整固态信息。</td>
+<td>SMILES encodes molecular connectivity. RDKit descriptors, rather than raw language tokens, enter these models; full solid-state information is absent.</td>
+</tr>
+<tr>
+<td>Temperature 与 log₁₀ solubility</td>
+<td>输入温度沿用项目数据的摄氏度数值口径；输出为摩尔溶解度的十进制对数。y = −3 表示 10⁻³ mol/L。不是二分类“可溶/不可溶”。</td>
+<td>Temperature follows the project's Celsius-scale values. The regression target is log-base-ten molar solubility; −3 corresponds to 10⁻³ mol/L.</td>
+</tr>
+<tr>
+<td>左右两个分支</td>
+<td>原始条件相同，输出单位相同，但特征映射和学习器不同。异构包含学习机制差异，也包含当前部署表示的差异。</td>
+<td>The branches share raw conditions and output units but differ in representation and learning mechanism.</td>
+</tr>
+<tr>
+<td>ExtraTrees 的 869 列</td>
+<td>此页明确讲完整开发集选出的部署配置。构造后只删除零方差列，保留列仍分为药物、溶剂、温度和交互。各外层折不是都用这 869 列。</td>
+<td>This is the full-development deployment configuration, not a fixed choice across outer folds. Retained columns still belong to the four functional blocks.</td>
+</tr>
+<tr>
+<td>Training-only median imputation</td>
+<td>训练集内每列的中位数用于填补无法计算等非有限描述符。验证和查询只使用已经拟合的填补规则，不能先在全数据上估计再做交叉验证。</td>
+<td>Per-column medians are learned on training data. Validation and query rows use that fitted transform; global fitting before cross-validation would leak information.</td>
+</tr>
+<tr>
+<td>Zero-variance filtering</td>
+<td>删除当前训练数据上恒定的列。这不等于相关性筛选、重要性筛选、PCA，也不能说 665 列就是“最优特征”。</td>
+<td>Drops columns constant in the training data. It is not correlation filtering, feature-importance selection or PCA.</td>
+</tr>
+<tr>
+<td>Parent-balanced fitting</td>
+<td>部署 q = 1；真实外层流程在候选 q 中选择。少记录母体影响增大，但不改变数据标签，也不意味着每棵树抽相同数目的每个母体。</td>
+<td>Deployment uses q = 1; outer selection considers candidates. Weights change influence, not labels or per-parent sample counts in each tree.</td>
+</tr>
+<tr>
+<td>Random feature subsets</td>
+<td>每个节点考虑随机子集中的特征，降低树之间的相似性。部署 max_features = 0.7，不表示永久只保留 70% 输入。</td>
+<td>Each split considers a random feature subset. Deployment max_features = 0.7 is a per-split choice, not permanent removal of 30% of columns.</td>
+</tr>
+<tr>
+<td>Random split thresholds</td>
+<td>对候选特征生成随机阈值，再依据分裂准则比较候选切分。不是树完全不看 y 随便切，也不是像常规最优切分那样穷举所有阈值。</td>
+<td>Candidate thresholds are random, but the split criterion still compares candidates using targets. Random thresholds do not mean target-free splitting.</td>
+</tr>
+<tr>
+<td>Average randomised trees</td>
+<td>部署有 300 棵树；每棵树产生叶节点预测再平均。这里 iterations 在封装中映射到 n_estimators，不是 boosting 的 300 次残差迭代。</td>
+<td>Deployment averages 300 regression trees. The wrapper's iterations parameter maps to the number of trees, not boosting rounds.</td>
+</tr>
+<tr>
+<td>TabPFN v2</td>
+<td>Tabular Prior-data Fitted Network 的 v2 公共 checkpoint。项目利用其已有预训练能力，并没有在本项目数据上从零训练 Transformer。</td>
+<td>Uses the public v2 checkpoint of a Tabular Prior-data Fitted Network, rather than a Transformer trained from scratch in this project.</td>
+</tr>
+<tr>
+<td>23 列与 small</td>
+<td>11 药物基础描述符 + 11 溶剂基础描述符 + 1 温度；这是完整开发集选中的 small 配置。外层各折实际选中了 full，约 435 列；不能说主表所有 TabPFN 预测都来自 23 列。</td>
+<td>Deployment selects small: 11 descriptors per molecule plus temperature. The outer folds selected full, about 435 columns; their scores are not from fixed 23-column fits.</td>
+</tr>
+<tr>
+<td>Labelled training rows as context</td>
+<td>推断利用当前训练行的 X 和 y，并接收查询 X；查询的未知 y 不作为上下文。fit 保存/准备上下文，predict 执行模型推断。</td>
+<td>Uses labelled training rows and an unlabelled query. The query target is absent. Fit prepares context; predict performs inference.</td>
+</tr>
+<tr>
+<td>No gradient fine-tuning</td>
+<td>本项目未用梯度更新 checkpoint 参数，但仍要选择表示、准备上下文并执行计算。不能说“没使用训练标签”“完全没训练成本”或“永不允许微调”。</td>
+<td>This project does not update checkpoint parameters by gradients, but still selects representations and computes context-based predictions. It does use training labels.</td>
+</tr>
+<tr>
+<td>No sample-weight argument</td>
+<td>指本项目 v2 适配器没有把 wᵢ 送进原生 TabPFN 推断；不扩大为所有未来版本都不支持，也不等于本项目做了上下文重采样。</td>
+<td>Describes this v2 adapter, not every future version. No sample weights are passed into TabPFN, and no context resampling is implied.</td>
+</tr>
+<tr>
+<td>fET(x)、fPFN(x) 与末句</td>
+<td>两个同单位标量输出供下一页融合。不同输入和学习器提供两种预测来源，但差异本身不证明误差独立，也不保证融合有利。</td>
+<td>Two scalar outputs in matching units feed the blend. Distinct sources do not establish independent errors or guaranteed ensemble gains.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">部署与外层选参对照（必须会解释）</h3>
+<table>
+<thead>
+<tr>
+<th>外层折 / Fold</th>
+<th>树表示与候选列数 / Tree representation</th>
+<th style="text-align: right;">q</th>
+<th>TabPFN表示与列数 / Representation</th>
+<th style="text-align: right;">TabPFN estimators</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>parent / 1086</td>
+<td style="text-align: right;">0</td>
+<td>full / 435</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>2</td>
+<td>full / 435</td>
+<td style="text-align: right;">1</td>
+<td>full / 435</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>3</td>
+<td>parent / 1086</td>
+<td style="text-align: right;">0</td>
+<td>full / 435</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>4</td>
+<td>interaction / 869</td>
+<td style="text-align: right;">0</td>
+<td>full / 435</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>5</td>
+<td>interaction / 869</td>
+<td style="text-align: right;">0</td>
+<td>full / 435</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>完整开发集部署 / Deployment</td>
+<td>interaction / 869 → 665</td>
+<td style="text-align: right;">1</td>
+<td>small / 23</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table>
+<p>full 为 217 × 2 + 1 = 435；interaction 为 869；parent 表示在交互表示上再加 217 个母体描述符，共 1086。q = 0 是逐行等权，q = 1 是母体总量等权。TabPFN 的 n_estimators 是推断集成配置数，与 ExtraTrees 的 300 棵树含义不同。</p>
+<p>Full has 435 columns; interaction has 869; parent adds 217 parent descriptors to reach 1,086. q = 0 gives equal row weights, while q = 1 gives equal total parent weights. TabPFN's estimator count describes inference ensembling, not 300 regression trees.</p>
+<h3 id="_9">可能提问与双语回答</h3>
+<div class="qa-pair"><p><strong>14-1 ExtraTrees 与 Random Forest 有什么区别？ / How does ExtraTrees differ from Random Forest?</strong></p>
+<p>中文：两者都平均多棵树。ExtraTrees 的关键区别是随机候选切分阈值；本项目配置没有开启 bootstrap。我们可以据机制解释为什么值得尝试，不能声称它在所有数据上优于随机森林；本项目表中随机森林母体 MAE 0.6815，点估计还略低于丰富树单支 0.6831。</p>
+<p>English: Both average trees, but ExtraTrees randomises candidate thresholds. This project's configuration does not enable bootstrap. That motivates testing it, not universal superiority: the reported Random Forest parent MAE, 0.6815, is slightly lower than the rich-tree procedure's 0.6831.</p></div>
+<div class="qa-pair"><p><strong>14-2 为什么不让两个分支用一样的特征？ / Why not use identical features for both branches?</strong></p>
+<p>中文：学习器的表示适配性不同，我们让内层在候选表示中选择。部署选出 869/23，外层却选出其他组合，说明不能把某个特征维度宣称为普遍最优。没有证据说明“不同维度本身”单独造成提升。</p>
+<p>English: Different learners may suit different representations, so inner selection chooses among candidates. Deployment selects 869/23 while outer folds choose differently. We cannot claim universally optimal dimensions or isolate dimension diversity as the cause of improvement.</p></div>
+<div class="qa-pair"><p><strong>14-3 小数据为什么能使用 Transformer？ / Why can a Transformer be used with this small dataset?</strong></p>
+<p>中文：预训练发生在本项目之外，本项目用已有模型根据训练上下文推断，并不从 1507 行中学出一个全新大型网络。小数据适用性是尝试它的依据，实际效果仍看本项目分组验证。</p>
+<p>English: Pretraining occurs outside the project. We use an existing network with training context rather than estimate a new large network from 1,507 rows. Suitability motivates the candidate; grouped results assess its actual performance.</p></div>
+<div class="qa-pair"><p><strong>14-4 “不微调”是否是因为微调一定更差？ / Does avoiding fine-tuning prove that fine-tuning would be worse?</strong></p>
+<p>中文：不是。当前实验没有证明微调一定更差。我们选择了冻结推断流程，便于在现有数据与资源下实施和比较；不应把没有完成的微调实验说成已有负结果。</p>
+<p>English: No. We have not shown that fine-tuning would be worse. Frozen inference is the implemented workflow; an unperformed fine-tuning comparison is not a negative result.</p></div>
+<h2 id="15-choose-the-blend-on-inner-predictions-then-refit">第 15 页 · Choose the blend on inner predictions, then refit</h2>
+<h3 id="_10">全部内容要素</h3>
+<table class="bilingual">
+<thead>
+<tr>
+<th>要素 / Element</th>
+<th>中文详解</th>
+<th>English explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inner 与 outer</td>
+<td>外层训练母体用于内层选模型；外层验证母体仅用于评估。这个层次沿用 Unit 01，本页只解释它在融合中的用途。</td>
+<td>Inner selection uses outer-training parents. Outer-validation parents assess the selected procedure. This applies, rather than reintroduces, Unit 01's protocol.</td>
+</tr>
+<tr>
+<td>Out-of-fold predictions</td>
+<td>每条训练记录在充当内层验证行时，得到未用其母体拟合的分支预测。对某一候选参数，凑齐所有验证块后形成一列 OOF 预测。</td>
+<td>For a candidate configuration, each row receives a prediction when held out from fitting with its parent. Validation blocks form an OOF prediction column.</td>
+</tr>
+<tr>
+<td>Align</td>
+<td>两列预测必须对应同一记录顺序、同一目标和同一分组。代码用 data_row 核对，不能按各模型自己排序的预测直接相加。</td>
+<td>Predictions must align on record IDs, targets and groups. The code checks data_row; independently sorted columns cannot simply be combined.</td>
+</tr>
+<tr>
+<td>Candidate α</td>
+<td>五点网格 {0, 0.25, 0.50, 0.75, 1}。包括两种纯单支端点，因此内层可以拒绝融合。它是离散搜索，不是解析求全体实数最优。</td>
+<td>A five-point grid includes both pure branches, allowing selection to reject blending. It is a discrete search, not continuous optimisation.</td>
+</tr>
+<tr>
+<td>Parent-equal MAE objective</td>
+<td>先对每个母体求平均绝对误差，再对母体求平均。与逐行 MAE 不同：每个母体最终票数相同。完整公式见本节下方。</td>
+<td>Averages absolute error within each parent and then across parents, giving parents equal votes rather than weighting them by row count.</td>
+</tr>
+<tr>
+<td>Refit</td>
+<td>内层验证只是选参数。选好后，用全部当前外层训练母体重新拟合两个分支，不能把内层某一个小训练集模型直接当最终分支。</td>
+<td>Inner validation selects settings. Both branches are then fitted on the full current outer-training set, rather than retaining one smaller inner fit.</td>
+</tr>
+<tr>
+<td>Freeze α</td>
+<td>当前外层验证预测过程中固定权重。不是冻结所有后续研究决策，也不是对每个查询动态挑最优 α。</td>
+<td>Weight remains fixed during that outer evaluation. It is not query-specific gating and does not freeze all later research decisions.</td>
+</tr>
+<tr>
+<td>Held-out outer parents</td>
+<td>指当前外层折未参与训练的开发母体；每个母体在一轮五折中只进入一个外层验证块。不是独立保留集被拿来调参。</td>
+<td>Development parents excluded from the current outer-training fold. This does not use the separate holdout for tuning.</td>
+</tr>
+<tr>
+<td>Full-development deployment fit</td>
+<td>外层评估之后，部署在全部 128 开发母体上重新进行内层选择，再拟合；得到 0.75/0.25。部署模型没有一个可直接称为“它的外层测试分数”的新分数。</td>
+<td>Deployment repeats inner selection on all 128 development parents and refits. That concrete fit does not receive a new outer-test score.</td>
+</tr>
+<tr>
+<td>0.75 与 0.25</td>
+<td>分别乘在同单位预测上。选权的完整开发集内层分数是 0.6683，但这是选参数据上的分数，不能替换主表外层 0.6668。</td>
+<td>Coefficients on predictions in the same units. Its selection score is 0.6683, an inner score that cannot replace the main outer score of 0.6668.</td>
+</tr>
+<tr>
+<td>Outer outcomes assess…</td>
+<td>合规流程中各折权重不看本折外层结果。不过反复看外层结果后决定研究哪些模型，仍可能产生更高层的研究选择偏差。</td>
+<td>Per-fold weight selection excludes its outer outcomes. Repeatedly inspecting outer results while choosing research directions can still introduce broader selection bias.</td>
+</tr>
+</tbody>
+</table>
+<p>母体等权误差：<code>ParentMAE = (1/G) Σg [(1/ng) Σi∈g abs(yi − yhat_i)]</code>。</p>
+<p>这里 G 为评价样本中的母体数，ng 为该母体在该评价样本中的记录数。训练权重所用计数与评价权重所用计数各自在对应数据子集中计算，不从验证母体向训练泄漏计数。<code>q = 1</code> 的归一化行权重能够实现同样的母体等权聚合；它不意味着树的平方误差训练变成了 MAE 训练。</p>
+<p>G counts evaluated parents and ng their evaluated records. Training and evaluation counts belong to their respective subsets. Normalised inverse-count row weights reproduce parent-equal aggregation, without changing the tree's squared-error training criterion to MAE.</p>
+<h3 id="_11">可能提问与双语回答</h3>
+<div class="qa-pair"><p><strong>15-1 为什么不在训练集拟合预测上选 α？ / Why not select alpha from fitted training predictions?</strong></p>
+<p>中文：模型看过这些标签，训练拟合误差通常偏乐观，也可能偏爱过拟合的分支。OOF 让选权依据更接近未见母体表现，但选参仍有不确定性。</p>
+<p>English: Fitted predictions reuse seen labels and can favour an overfitting branch. OOF selection better reflects held-out-parent performance, although selection uncertainty remains.</p></div>
+<div class="qa-pair"><p><strong>15-2 这算 stacking 吗？ / Is this stacking?</strong></p>
+<p>中文：广义上属于用折外预测做组合，但实现是受约束的离散凸组合，没有训练一个可自由取负权或复杂非线性的元模型。应优先说 inner-OOF convex blending，避免老师误以为用了另一个神经网络。</p>
+<p>English: Broadly it combines OOF predictions, but the implementation is constrained grid-based convex blending, not a freely fitted linear or nonlinear meta-model. Inner-OOF convex blending is the precise label.</p></div>
+<div class="qa-pair"><p><strong>15-3 如果内层多个 α 一样好怎么办？ / What if weights tie?</strong></p>
+<p>中文：代码先按保留 12 位小数的目标值比较，精确并列时偏好权重平方和较小的分散组合。这是确定性的平局规则，不是额外统计证据。</p>
+<p>English: The code compares objective values rounded to twelve decimals, then prefers the smaller squared-weight sum when tied. This deterministic tie rule is not extra evidence for blending.</p></div>
+<div class="qa-pair"><p><strong>15-4 0.25 是否会随输入改变？ / Does alpha change for each query?</strong></p>
+<p>中文：当前部署模型不会。两个分支对不同输入给出不同预测，所以修正量可以不同、甚至变号；变化的是分支差值，不是融合权重。</p>
+<p>English: Not in this deployment. Branch predictions vary with the query, so their difference and the correction can change sign while alpha stays fixed.</p></div>
+<h2 id="16-feature-enhancement-and-fusion-lower-parent-error">第 16 页 · Feature enhancement and fusion lower parent error</h2>
+<h3 id="_12">全部内容要素</h3>
+<table class="bilingual">
+<thead>
+<tr>
+<th>要素 / Element</th>
+<th>中文详解</th>
+<th>English explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>横轴三个阶段</td>
+<td>Basic ExtraTrees、Rich ExtraTrees、ExtraTrees–TabPFN 是三个方案，不是同一个模型的训练轮次、时间点或学习曲线。连接线帮助阅读，没有连续插值含义。</td>
+<td>Three modelling procedures, not training epochs or a learning curve. The connecting line does not imply continuous interpolation between methods.</td>
+</tr>
+<tr>
+<td>纵轴 Parent-weighted MAE</td>
+<td>母体等权 MAE，越低越好。图用放大刻度展示差异，并非从零起画；应读 0.7469 等标注，不凭视觉陡峭程度判断提升。</td>
+<td>Parent-equal MAE, lower is better. The vertical scale is zoomed rather than zero-based; labelled values carry the comparison.</td>
+</tr>
+<tr>
+<td>0.7469</td>
+<td>23 维基础 ExtraTrees 的主表外层结果，是整个总提升的比较基准，不是训练误差。</td>
+<td>Main outer result of the basic 23-feature tree, used as the reference for total improvement.</td>
+</tr>
+<tr>
+<td>0.6831</td>
+<td>内层可选丰富表示与训练权重的树流程。实际各折选了 435、869 或 1086 列及不同 q，不等于固定 869/q1。</td>
+<td>The rich-tree selection procedure, which chooses varying representations and q values within folds, rather than fixed 869/q1.</td>
+</tr>
+<tr>
+<td>0.6668</td>
+<td>两分支自适应融合流程的主表外层结果。每个种子先汇总五折 OOF 记录算指标，再对三种子指标平均；不是先平均三种子预测再算一次。</td>
+<td>Each seed's five outer OOF blocks are pooled for scoring, then the three seed scores are averaged. Predictions are not first averaged across seeds.</td>
+</tr>
+<tr>
+<td>8.54%</td>
+<td><code>(basic − rich) / basic × 100%</code>，使用未舍入结果计算。比较对象是 rich tree 相对 basic；不能拿它当融合的全部提升。</td>
+<td>Relative reduction of the rich-tree procedure against basic ExtraTrees, calculated using unrounded values.</td>
+</tr>
+<tr>
+<td>融合额外约 2.39%</td>
+<td><code>(rich − blend) / rich × 100%</code>，绝对误差差约 0.0163。分母不同，因此 8.54% + 2.39% 不等于总提升 10.73%。</td>
+<td>Additional relative reduction against the rich tree; about 0.0163 absolute. Different denominators mean the two percentages cannot simply be added.</td>
+</tr>
+<tr>
+<td>−0.0801</td>
+<td><code>MAE_blend − MAE_basic</code>，负值代表融合更好。与 0.0801 的“降低量”只是符号约定不同。</td>
+<td>Blend minus basic-tree MAE. Negative favours the blend; a positive reduction magnitude uses the opposite sign convention.</td>
+</tr>
+<tr>
+<td>95% CI [−0.1366, −0.0276]</td>
+<td>报告采用母体层面的配对 bootstrap：同一批母体、两种模型误差一起重采样，保留配对关系。不是逐行独立 bootstrap，不是新药单条预测区间。</td>
+<td>A parent-paired bootstrap interval for a performance difference, preserving both models' errors for sampled parents. It is not a query prediction interval.</td>
+</tr>
+<tr>
+<td>区间全低于零</td>
+<td>在本分析设定下支持融合优于基础树；不意味着未来每个母体都更好，也不消除多轮探索与多重比较的限制。</td>
+<td>Supports improvement over the basic tree within this analysis, not improvement for every future parent or immunity to research-selection bias.</td>
+</tr>
+<tr>
+<td>Rich / TabPFN 区间跨零</td>
+<td>对 rich 的区间约 [−0.0370, 0.0001]，对 TabPFN 约 [−0.0478, 0.0178]。证据不足以确认优于这些强单支；跨零也不是证明完全等效。</td>
+<td>Their intervals include zero, so superiority is unconfirmed. Including zero does not establish equivalence either.</td>
+</tr>
+<tr>
+<td>Three-seed range</td>
+<td>0.6635–0.6690 是三次训练种子的点估计范围，下一页进一步解释。不是 95% CI，也不是五个外层折的范围。</td>
+<td>A range across three training-seed scores, not a confidence interval or a range across five folds.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_13">可能提问与双语回答</h3>
+<div class="qa-pair"><p><strong>16-1 这是不是严格消融？ / Is this a controlled ablation?</strong></p>
+<p>中文：这张主图是方案阶段比较。基础到丰富树同时改变了可选表示、权重及选参流程，不能把总差异严格分解为每个组件的独立效应。单组件问题需要查看同一 pilot 协议的受控比较，不能混加不同层级分数。</p>
+<p>English: It is a modelling-stage comparison. Representation, weighting and selection change together, so the difference does not isolate each component. Controlled pilot comparisons must stay within their own protocol.</p></div>
+<div class="qa-pair"><p><strong>16-2 “显著”到底说明什么？ / What does statistical significance establish here?</strong></p>
+<p>中文：这里指相对基础树的配对差值区间不含零。它不说明效应一定很大，不说明所有强模型都输，也不说明独立测试已经通过。我们同时报告点估计、区间和探索性范围。</p>
+<p>English: The paired interval against the basic tree excludes zero. That does not establish a large effect, superiority over every strong model, or independent-test confirmation. We report estimates, intervals and exploratory scope together.</p></div>
+<div class="qa-pair"><p><strong>16-3 bootstrap 为什么按母体？ / Why bootstrap parents rather than rows?</strong></p>
+<p>中文：同一母体的多条记录相关，目标又是平均新母体表现。按行抽样会把相关记录当独立样本；按母体配对抽样更符合评价单位。报告图注为 10,000 次，不要与通用工具函数默认的 2000 次混用。</p>
+<p>English: Rows within a parent are dependent, and the target unit is the parent. Parent-paired resampling matches that unit. The reported comparison uses 10,000 draws; the generic utility's 2,000-draw default is a different setting.</p></div>
+<div class="qa-pair"><p><strong>16-4 81 个母体改善，是否能说每个都更好？ / Do 81 improved parents mean universal improvement?</strong></p>
+<p>中文：不能。保存结果中相对基础树是 81 改善、1 相同、46 变差。平均改善与逐母体保证是不同结论。</p>
+<p>English: No. Saved counts against the basic tree are 81 better, one tied and 46 worse. Average improvement is not a per-parent guarantee.</p></div>
+<h2 id="17-the-blend-leads-the-four-reported-metrics">第 17 页 · The blend leads the four reported metrics</h2>
+<h3 id="_14">全部内容要素</h3>
+<table class="bilingual">
+<thead>
+<tr>
+<th>要素 / Element</th>
+<th>中文详解</th>
+<th>English explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>雷达图四个方向</td>
+<td>顶部 Parent MAE、右侧 Row MAE、底部 RMSE、左侧 R²。各轴表达不同指标；不能把多边形面积当正式综合得分。</td>
+<td>Top: parent MAE; right: row MAE; bottom: RMSE; left: R². Polygon area is not an officially defined composite score.</td>
+</tr>
+<tr>
+<td>三个误差轴反转</td>
+<td>对误差使用 <code>(最大误差 − 当前误差)/(最大误差 − 最小误差)</code>。因此误差越小，归一化半径越大。</td>
+<td>Error scores use reversed min–max scaling, so lower errors produce larger radii.</td>
+</tr>
+<tr>
+<td>R² 轴</td>
+<td>使用 <code>(当前 R² − 最小 R²)/(最大 R² − 最小 R²)</code>。R² 本身越大越好；不需要反转。</td>
+<td>R² uses ordinary min–max scaling because larger raw R² is better.</td>
+</tr>
+<tr>
+<td>[0,1] 与 13 种方案</td>
+<td>范围由完整 13 方法表确定，不只用图中五条线。1 是当前表中最优，不是百分之百准确；换比较集合会改变视觉半径。</td>
+<td>Bounds use all thirteen methods, not only the five shown. One means best in this table, not perfect accuracy. Changing the benchmark set changes the radii.</td>
+</tr>
+<tr>
+<td>五条图例</td>
+<td>Basic 灰色虚线、SOLAR-H 紫色点线、Rich 树棕色、TabPFN 蓝色、融合青绿。颜色用于识别，线型也辅助区分。SOLAR-H 只作为对照，不在此重讲原理。</td>
+<td>Five profiles identify basic, SOLAR-H, rich tree, TabPFN and blend. Colour and line style identify models; SOLAR-H is a comparator here.</td>
+</tr>
+<tr>
+<td>0.6668 Parent-weighted MAE</td>
+<td>先母体内平均再母体间平均，衡量平均母体误差。不能读成“66.68% 的错误率”或“66.68% 准确”。</td>
+<td>Error averaged equally across parents, not an error percentage or classification accuracy.</td>
+</tr>
+<tr>
+<td>0.6510 Row MAE</td>
+<td>所有记录的绝对误差平均，记录多的母体贡献更大。它比 Parent MAE 小，不意味着计算错，只说明两种聚合不同。</td>
+<td>Absolute error averaged across records, giving heavily sampled parents more influence. Its difference from parent MAE is expected.</td>
+</tr>
+<tr>
+<td>0.8842 RMSE</td>
+<td>先平方残差、平均，再开方；大误差被放大。与 MAE 同为 log₁₀ 单位。不要说只有它才反映泛化，四项都来自同一折外预测。</td>
+<td>Root mean squared error emphasises large residuals and retains log₁₀ units. It uses the same OOF predictions as the other metrics.</td>
+</tr>
+<tr>
+<td>0.5234 R²</td>
+<td><code>1 − SSE/SST</code>，与评价数据上的常数均值预测作比较。不是准确率、概率或 Pearson 相关系数；可能为负。</td>
+<td>One minus residual-to-total sum-of-squares ratio. It is not accuracy, probability or Pearson correlation, and can be negative.</td>
+</tr>
+<tr>
+<td>四项 best point estimates</td>
+<td>在已报告方案及该协议中，融合四项原始指标最优。四项由同一组误差导出，相关，不能当作四次独立验证。</td>
+<td>Best raw point estimates among reported procedures under this protocol; correlated metrics are not independent confirmations.</td>
+</tr>
+<tr>
+<td>10.73%</td>
+<td>用未舍入 <code>0.746918…</code> 与 <code>0.666798…</code> 计算总相对降低，不是 R² 增长 10.73 个百分点。</td>
+<td>Total relative parent-MAE reduction from unrounded results, not an R² percentage-point gain.</td>
+</tr>
+<tr>
+<td>Backup A、Hover / focus</td>
+<td>原页保留了旧版 Backup A 提示，但当前 26 页没有单独的 Backup A。不要现场找不存在的页；本手册附录收录完整表，原文件为 v2-model-comparison.csv。悬停仅展示已有原始值。</td>
+<td>Backup A is a legacy caption; the current 26-slide deck has no such page. Use this handbook's full table or the source CSV. Hover reveals existing raw metrics.</td>
+</tr>
+</tbody>
+</table>
+<p>关键指标：<code>RowMAE = Σ abs(y − yhat)/N</code>；<code>RMSE = sqrt[Σ(y − yhat)²/N]</code>；<code>R² = 1 − Σ(y − yhat)² / Σ(y − mean(y))²</code>。主表对每种子汇总五折 OOF 后计算，再平均三种子指标；不把折平均 R²、合并 OOF R²、平均预测后的 R² 混用。</p>
+<p>Metrics are calculated on each seed's pooled five-fold OOF records, then averaged across seeds. Averaging fold R² values, scoring pooled OOF records, and scoring seed-averaged predictions are different operations.</p>
+<h3 id="_15">可能提问与双语回答</h3>
+<div class="qa-pair"><p><strong>17-1 0.6668 log 单位相当于多少倍？ / What does 0.6668 log units mean in concentration terms?</strong></p>
+<p>中文：10^0.6668 约为 4.64，可作为十进制对数绝对误差的乘性量级直觉。因为这里先母体平均、再种子平均，它不是“每条都在 4.64 倍内”，也不是 95% 保证或置信区间。</p>
+<p>English: Ten to the power 0.6668 is about 4.64, giving multiplicative intuition for the log-error scale. It is not a bound for every prediction or a ninety-five-percent guarantee.</p></div>
+<div class="qa-pair"><p><strong>17-2 R² 只有 0.5234，还能用吗？ / Is an R² of 0.5234 useful?</strong></p>
+<p>中文：用途取决于决策容忍度。当前可以支持候选筛查与比较的探索，但仍有较大误差，不能把它替代定量实验确认。最终系统与局限由 Haoyang 展开，我只据当前折外指标说明能力。</p>
+<p>English: Usefulness depends on decision tolerance. The model may support exploratory screening, but substantial errors remain and quantitative decisions need experimental confirmation. I limit the claim to the current OOF evidence.</p></div>
+<div class="qa-pair"><p><strong>17-3 为什么不只展示最好看的指标？ / Why report four metrics?</strong></p>
+<p>中文：Parent MAE 与任务的母体泛化单位一致；Row MAE 便于观察逐行误差；RMSE 强调极端误差；R² 提供相对常数基准的拟合度。它们互补，但不消除选择偏差。</p>
+<p>English: Parent MAE matches the generalisation unit; row MAE describes record-level error; RMSE emphasises extremes; R² compares against a constant baseline. They provide complementary views without removing selection bias.</p></div>
+<div class="qa-pair"><p><strong>17-4 独立测试为什么没报？ / Why is no independent holdout score reported?</strong></p>
+<p>中文：这一轮没有运行或报告该保留集的确认性结果，所以不能编造原因或分数。我们明确把结论限定为开发集探索；下一步应在冻结完整流程后完成独立确认。</p>
+<p>English: This round has no reported confirmatory holdout result, so I should not invent a score or an explanation for it. The claim remains exploratory; independent confirmation should follow a frozen procedure.</p></div>
+<h2 id="18-blend-gains-persist-across-tested-weights-and-seeds">第 18 页 · Blend gains persist across tested weights and seeds</h2>
+<h3 id="_16">全部内容要素</h3>
+<table class="bilingual">
+<thead>
+<tr>
+<th>要素 / Element</th>
+<th>中文详解</th>
+<th>English explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>横轴 TabPFN weight α</td>
+<td>从 0 到 1；0 是纯树，1 是纯 TabPFN。树系数为 1 − α，不要把横轴反读。</td>
+<td>Alpha is the TabPFN share; the tree share is one minus alpha. Endpoints are the pure branches.</td>
+</tr>
+<tr>
+<td>纵轴 0.66–0.69</td>
+<td>Parent MAE，越低越好；缩放坐标用于看小差异。图中没有误差条，不能仅凭线形判断某两点差异显著。</td>
+<td>A zoomed parent-MAE axis. The curve has no uncertainty bars, so its shape does not establish significant pairwise differences.</td>
+</tr>
+<tr>
+<td>五个圆点与连接线</td>
+<td>圆点是实际测试的五种固定权重；折线只是连接，不代表搜索了中间所有实数或证明了平滑的真实风险函数。</td>
+<td>Points are the five evaluated fixed weights; connecting lines do not establish continuous optimisation or a smooth risk function.</td>
+</tr>
+<tr>
+<td>0.6831、0.6827 两端</td>
+<td>同一折外分支预测作为纯树、纯 TabPFN 时的分数。这里纯树本身仍可在折内自适应选表示与 q。</td>
+<td>Pure-branch results from the same OOF predictions. The tree endpoint remains an internally selected procedure.</td>
+</tr>
+<tr>
+<td>0.6734、0.6708、0.6732</td>
+<td>α = 0.25、0.50、0.75 的固定权重结果。中间三点均低于两端，说明这些混合在当前比较中取得更好点估计，不保证其他权重或新数据也如此。</td>
+<td>Intermediate fixed blends outperform endpoints in point estimates here, without guaranteeing performance for untested weights or new data.</td>
+</tr>
+<tr>
+<td>Adaptive 虚线 0.6668</td>
+<td>各折根据内层 OOF 分别选择 α 的流程；不是固定 α = 0.25 的曲线点，不是连续网格的理论最优值。</td>
+<td>A procedure selecting alpha separately within each fold, not the fixed 0.25 point or a continuous optimum.</td>
+</tr>
+<tr>
+<td>Three training seeds</td>
+<td>17、42、2026 影响树随机化及 TabPFN 的推断集成随机性。分组外层划分固定；选参用既定 selection seed，不能当成三次独立重新划分。</td>
+<td>Seeds affect tree randomisation and TabPFN inference ensembling. Group splits are fixed, and selection uses its fixed seed; these are not three independent re-split experiments.</td>
+</tr>
+<tr>
+<td>Range 0.0056</td>
+<td>未舍入最大值减最小值约 0.005558。不是标准差、误差条或置信区间。三点不足以覆盖所有随机性。</td>
+<td>The maximum minus minimum is about 0.005558, not a standard deviation or interval estimate. Three seeds do not cover all randomness.</td>
+</tr>
+<tr>
+<td>Five fold weights</td>
+<td>Fold 1–5 的 α 为 0.25、0.25、0、0.25、0.50。第 3 折等于不用 TabPFN，该折不能用来声称“融合总优于单模”。</td>
+<td>Fold three selects no TabPFN contribution, showing the procedure can reject blending.</td>
+</tr>
+<tr>
+<td>部署 0.25 的独立说明</td>
+<td>完整开发集的内层选权，与外层五个权重的平均或投票无关；不是因为 0.25 在图中最低，也不是因为它恰好出现三次。</td>
+<td>Selected from inner OOF on the full development set, not averaged or voted from outer choices and not chosen from the plotted minimum.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">固定α / Fixed α</th>
+<th style="text-align: right;">母体等权MAE / Parent-equal MAE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0.683116</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0.673418</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">0.670780</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">0.673232</td>
+</tr>
+<tr>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0.682656</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">训练种子 / Training seed</th>
+<th style="text-align: right;">母体等权MAE / Parent-equal MAE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">0.663485</td>
+</tr>
+<tr>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">0.667866</td>
+</tr>
+<tr>
+<td style="text-align: right;">2026</td>
+<td style="text-align: right;">0.669043</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_17">可能提问与双语回答</h3>
+<div class="qa-pair"><p><strong>18-1 为什么不用图上更好的 0.5 部署？ / Why not deploy the plotted best fixed weight, 0.5?</strong></p>
+<p>中文：曲线用的是外层预测，按它选权会把评估数据拿来调参。部署按完整开发集的内层预测选出 0.25。0.5 不是错误权重，但不能由这张外层曲线合法地确定它。</p>
+<p>English: The curve uses outer predictions, so selecting from it tunes on evaluation data. Deployment chooses 0.25 from full-development inner predictions. The issue is the selection source, not that 0.5 is inherently wrong.</p></div>
+<div class="qa-pair"><p><strong>18-2 自适应虚线更低，是否证明一定更稳健？ / Does the lower adaptive line prove greater robustness?</strong></p>
+<p>中文：只说明这一次规定流程的平均误差更低。需要更多划分、外部数据及不确定性分析才能扩大为广泛稳健性结论。</p>
+<p>English: It shows lower average error for this implemented procedure on this evaluation. Broader robustness requires more splits, external data and uncertainty analysis.</p></div>
+<div class="qa-pair"><p><strong>18-3 为什么 Fold 3 不用 TabPFN？ / Why is TabPFN omitted in fold three?</strong></p>
+<p>中文：内层候选的目标值支持 α = 0。不能仅从最终权重猜测具体化学原因，除非再检查该折构成与预测。重要的是候选包含端点，使流程能避免强制融合。</p>
+<p>English: Its inner objective selects zero. The weight alone does not identify a chemical cause. Including endpoints lets the procedure avoid forced blending.</p></div>
+<div class="qa-pair"><p><strong>18-4 如果换成更细网格呢？ / Would a finer grid improve the model?</strong></p>
+<p>中文：可能得到不同内层最优值，也可能增加小样本选权噪声。当前只完成步长 0.25 的主比较，不能把更细网格的假设收益说成结果；验证仍要嵌套在训练范围内。</p>
+<p>English: It could change the selected weight or increase selection noise. A finer grid has no reported gain here and would still require selection within the training hierarchy.</p></div>
+<h2 id="19-drug-structure-and-pair-interactions-dominate-treeshap">第 19 页 · Drug structure and pair interactions dominate TreeSHAP</h2>
+<h3 id="_18">全部内容要素</h3>
+<table class="bilingual">
+<thead>
+<tr>
+<th>要素 / Element</th>
+<th>中文详解</th>
+<th>English explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deployed tree attribution</td>
+<td>解释对象是完整开发集拟合的 ExtraTrees 分支。不是融合全模型，也不是 TabPFN 的注意力可视化。</td>
+<td>Explains the deployed ExtraTrees component, not the entire blend or TabPFN attention.</td>
+</tr>
+<tr>
+<td>TreeSHAP</td>
+<td>将单次树输出相对基线的偏移分配给各特征。加法关系为 <code>fET(x) = φ₀ + Σj φj(x)</code>；正负表示推高或压低模型预测，不是物理作用方向。</td>
+<td>Allocates the tree output's deviation from a reference across features. Signs indicate contributions to predictions, not physical effects.</td>
+</tr>
+<tr>
+<td>φ₀ 基线</td>
+<td>保存值约 −1.1632，是解释器的参考输出，不是标签零点、预测误差或某个药物实测值。</td>
+<td>The saved reference output is about −1.1632, not a target zero, prediction error or observed drug value.</td>
+</tr>
+<tr>
+<td>tree_path_dependent</td>
+<td>当前设置依据树路径中的训练记录信息处理背景分布。相关描述符与冗余交互仍会影响归因分配，不能把它当独立因果干预。</td>
+<td>Uses training-path information for its background distribution. Feature dependence and redundancy still affect attribution allocation.</td>
+</tr>
+<tr>
+<td>227 records</td>
+<td>解释子样本，来自开发数据，并非 227 个母体、227 条独立测试或全部1507行。不能仅从数字推断每母体抽样完全一样多。</td>
+<td>A development explanation subset, not 227 parents or independent tests. Counts need not be identical across parents.</td>
+</tr>
+<tr>
+<td>128 development parents</td>
+<td>子样本覆盖全部开发母体。覆盖不等于均匀覆盖化学空间，也不等于已覆盖未来母体。</td>
+<td>Covers every development parent, not necessarily chemical space uniformly or future parents.</td>
+</tr>
+<tr>
+<td>665 retained inputs</td>
+<td>部署树对869候选列做训练中位数插补与零方差过滤后的列数。原始四组大小不能不加筛选地套到665列上；各折保留数也可能变化。</td>
+<td>Deployment columns after imputation and zero-variance filtering. Original block sizes cannot be reused unchanged after filtering, and fold counts can differ.</td>
+</tr>
+<tr>
+<td>四条横向组条</td>
+<td>Drug descriptors、Pair interactions、Solvent descriptors、Temperature。先按组汇总有符号贡献，取净贡献的绝对量，再按母体等权平均。它不是把所有单特征绝对值简单相加。</td>
+<td>Four groups aggregate signed feature contributions, then take absolute net contributions and average equally across parents, rather than summing individual absolute attributions.</td>
+</tr>
+<tr>
+<td>Drug 0.4660</td>
+<td>这一解释样本与已拟合树中，药物组的平均绝对净归因最大。不能据此宣称模型已经测量晶格能，或药物结构解释了46.6%物理效应。</td>
+<td>Largest average absolute net group attribution in this fitted model and sample. It does not measure lattice energy or establish a physical percentage.</td>
+</tr>
+<tr>
+<td>Interactions 0.4324</td>
+<td>交互组较大，说明树输出依赖这些输入。不能单凭归因证明加上交互提升了泛化；那个问题要看控制其他条件的实验。</td>
+<td>Indicates dependence of tree predictions on interaction inputs, not independent proof that adding them improves generalisation.</td>
+</tr>
+<tr>
+<td>Solvent 0.0841</td>
+<td>原始溶剂组较小，不等于溶剂不重要；其信息还出现在交互组，且归因受样本范围和相关性影响。</td>
+<td>Smaller direct solvent attribution does not imply solvent irrelevance: solvent information is also present in interaction features.</td>
+</tr>
+<tr>
+<td>Temperature 0.0334</td>
+<td>当前模型/样本上的平均绝对贡献，不是每升高1°C的斜率；不能说“温度只起3%作用”或否定同体系温度响应。</td>
+<td>An average absolute contribution, not a per-degree slope. It cannot establish a three-percent temperature effect or dismiss within-pair responses.</td>
+</tr>
+<tr>
+<td>横轴与四舍五入</td>
+<td>横轴单位为 log₁₀ 溶解度，越长表示平均归因幅度越大，不表示模型越好。四个数之和约1.016，既不是100%，也不直接等于平均误差。</td>
+<td>Axis values are log-solubility attribution magnitudes. Longer is not better performance; the sum is neither a percentage nor mean error.</td>
+</tr>
+<tr>
+<td>Noncausal、not percentages</td>
+<td>预测解释、泛化评价、因果识别是三类问题。树局部加法重构正确，只能检验数值分解一致，不能验证化学机制或测试泛化。</td>
+<td>Attribution, generalisation and causality are different questions. Accurate additive reconstruction validates the decomposition's arithmetic, not a chemical mechanism.</td>
+</tr>
+</tbody>
+</table>
+<p>用符号表达页面口径：对组 k 定义 <code>Φik = Σj∈k φij</code>，对每母体的解释行计算 <code>mean_i∈g abs(Φik)</code>，最后对母体平均。组内正负贡献可能抵消，因此 <code>abs(Σ φ)</code> 与 <code>Σ abs(φ)</code> 不同。更细采样与逐行 SHAP 数据未随冻结 JSON 一并提供；本稿不臆造每个母体的样本行数或保留列的组内数量。</p>
+<p>The group-net convention uses the absolute value after summing signed feature contributions. Within-group cancellation makes it different from a sum of absolute values. The frozen JSON does not supply all row-level SHAP values or per-group retained counts; those details are not invented here.</p>
+<h3 id="_19">可能提问与双语回答</h3>
+<div class="qa-pair"><p><strong>19-1 为什么不能用这张图解释整个融合？ / Why does this not explain the whole blend?</strong></p>
+<p>中文：当前只算了树分支的 TreeSHAP。融合还含25%的TabPFN输出；即使线性组合具有可加结构，也要在一致背景和定义下解释两个分支，才能讨论完整归因。不能直接把树SHAP乘0.75就称全部解释。</p>
+<p>English: Only the tree component is explained. The blend also contains TabPFN. A complete explanation would require compatible explanations for both branches; multiplying tree SHAP by 0.75 alone does not provide it.</p></div>
+<div class="qa-pair"><p><strong>19-2 SHAP 大能否证明因果或“特征必要”？ / Does large SHAP establish causality or necessity?</strong></p>
+<p>中文：不能。它说明既定模型如何使用相关特征。因果需要额外识别假设或干预；必要性需要受控移除/替换后的泛化比较。SHAP也不等于特征与标签的相关系数。</p>
+<p>English: No. It describes feature use by a fitted model. Causality needs identification or intervention; necessity needs controlled removal or replacement and evaluation. SHAP is not a feature–target correlation coefficient.</p></div>
+<div class="qa-pair"><p><strong>19-3 温度条最小，会不会与前一成员矛盾？ / Does low temperature attribution contradict the previous speaker?</strong></p>
+<p>中文：不矛盾。这里是跨解释样本的预测归因幅度；前一成员讨论同一配对内温度关联或结构–温度分解，问题和统计量不同。我只解释这个区别，具体斜率与识别假设由 Chunsheng 回答。</p>
+<p>English: No. This is cross-sample attribution magnitude; the previous section addresses within-pair association or structure–temperature decomposition. They estimate different quantities. Chunsheng can explain that slope and its assumptions.</p></div>
+<div class="qa-pair"><p><strong>19-4 为什么组内先求和？ / Why sum within groups before taking absolute values?</strong></p>
+<p>中文：本图回答功能组对一次预测的净推动幅度，保留组内正负抵消。若先取各特征绝对值，回答的是另一种总活动幅度，并会改变数值与排名的含义，不能把两者混着引用。</p>
+<p>English: The plot measures each group's net push on a prediction, retaining internal cancellation. Summing individual absolute values measures a different form of activity and cannot be cited interchangeably.</p></div>
+<h2 id="20-tabpfn-adjusts-the-tree-prediction-in-both-directions">第 20 页 · TabPFN adjusts the tree prediction in both directions</h2>
+<h3 id="_20">全部内容要素</h3>
+<table class="bilingual">
+<thead>
+<tr>
+<th>要素 / Element</th>
+<th>中文详解</th>
+<th>English explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deployed blend 0.75/0.25</td>
+<td>这页使用实际部署比例，两个例子都用同一个α。不是现场看实测值后逐样本调权。</td>
+<td>Both examples use the same deployed weight, not weights adjusted after seeing their targets.</td>
+</tr>
+<tr>
+<td>Both cases use acetone</td>
+<td>两个案例溶剂相同，但药物和温度都不同。它们不能作为“只改变温度”的受控对照。</td>
+<td>Same solvent but different drugs and temperatures; this is not a controlled temperature-only comparison.</td>
+</tr>
+<tr>
+<td>Erythritol 13.2°C</td>
+<td>赤藓糖醇案例，冻结记录索引23。索引只是定位记录，不能读成分子量或样本量。</td>
+<td>Erythritol at 13.2°C, saved data-row index 23; the index is an identifier, not a chemical property.</td>
+</tr>
+<tr>
+<td>Dane salt 70.2°C</td>
+<td>对羟基苯甘氨酸 Dane 盐，记录索引3。名称中的salt是样本化合物名称的一部分，不能由此假定所有盐效应都被模型完整表达。</td>
+<td>A named Dane-salt compound at 70.2°C, saved row index three. Its name does not guarantee full modelling of salt effects.</td>
+</tr>
+<tr>
+<td>Observed</td>
+<td>实测目标，用于读出偏差。部署推断时本来未知；不参与为本条查询选择α。</td>
+<td>The observed target used to inspect error, unavailable when predicting the query and not used to select its weight.</td>
+</tr>
+<tr>
+<td>ExtraTrees、TabPFN、Fusion</td>
+<td>两个分支各一条预测与一条凸组合结果。青绿融合点一定落在棕色树点与蓝色TabPFN点之间，不一定最接近实测。</td>
+<td>Two branch outputs and their convex blend. The blend lies between the branch points, not necessarily closest to the observation.</td>
+</tr>
+<tr>
+<td>两图横轴</td>
+<td>均为 log₁₀ 溶解度，横轴向右数值更大、预测更可溶；两图范围不同且都放大，不能直接比较两图的屏幕距离。</td>
+<td>Log-solubility axes increase to the right. Both are zoomed and have different limits; pixel distances are not comparable across panels.</td>
+</tr>
+<tr>
+<td>纵向四行</td>
+<td>行位置只是模型/实测类别，不是另一连续变量、重复实验次数或时间顺序。</td>
+<td>Vertical positions label observed and model categories, not time or a second numeric variable.</td>
+</tr>
+<tr>
+<td>−0.0553</td>
+<td>赤藓糖醇：<code>0.25 × (−2.716411 − (−2.495399)) ≈ −0.055253</code>，融合从树向更低溶解度移动。负数不代表绝对误差为负。</td>
+<td>Erythritol's correction is negative, moving the tree prediction downward; it is not a negative absolute error.</td>
+</tr>
+<tr>
+<td>+0.0199</td>
+<td>Dane 盐：<code>0.25 × (−1.847169 − (−1.926894)) ≈ +0.019931</code>，向更高溶解度移动。正号不保证改善，只说明方向。</td>
+<td>The positive correction moves the Dane-salt prediction upward; its sign alone does not guarantee improvement.</td>
+</tr>
+<tr>
+<td>fitted development examples</td>
+<td>两例来自已用于部署拟合的开发数据；可能表现得比未见数据乐观。只能解释算式与观察到的模型行为，不能替代折外或独立测试。</td>
+<td>Both come from data used to fit the deployed model, so they may be optimistic. They illustrate arithmetic and fitted behaviour, not generalisation.</td>
+</tr>
+<tr>
+<td>双向修正与结论</td>
+<td>固定α也能产生不同方向，因为两支差值随x改变。两例融合优于树，但都不如相应TabPFN单支；不能说“每条都融合最优”。</td>
+<td>Fixed alpha allows opposite corrections because the branch difference varies with x. Both blends beat the tree here but not their TabPFN branch.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>案例 / Case</th>
+<th style="text-align: right;">实测 / Observed</th>
+<th style="text-align: right;">Tree</th>
+<th style="text-align: right;">TabPFN</th>
+<th style="text-align: right;">Blend</th>
+<th style="text-align: right;">ΔPFN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>赤藓糖醇 / Erythritol</td>
+<td style="text-align: right;">-2.692481</td>
+<td style="text-align: right;">-2.495399</td>
+<td style="text-align: right;">-2.716411</td>
+<td style="text-align: right;">-2.550652</td>
+<td style="text-align: right;">-0.055253</td>
+</tr>
+<tr>
+<td>Dane盐 / Dane salt</td>
+<td style="text-align: right;">-1.843451</td>
+<td style="text-align: right;">-1.926894</td>
+<td style="text-align: right;">-1.847169</td>
+<td style="text-align: right;">-1.906962</td>
+<td style="text-align: right;">0.019931</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>案例 / Case</th>
+<th style="text-align: right;">树绝对误差 / Tree AE</th>
+<th style="text-align: right;">TabPFN AE</th>
+<th style="text-align: right;">Blend AE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>赤藓糖醇 / Erythritol</td>
+<td style="text-align: right;">0.197082</td>
+<td style="text-align: right;">0.023930</td>
+<td style="text-align: right;">0.141829</td>
+</tr>
+<tr>
+<td>Dane盐 / Dane salt</td>
+<td style="text-align: right;">0.083442</td>
+<td style="text-align: right;">0.003717</td>
+<td style="text-align: right;">0.063511</td>
+</tr>
+</tbody>
+</table>
+<p>绝对误差由冻结算例重新按定义计算，便于核对；不是新增测试实验。 / Absolute errors are arithmetic checks of the saved examples, not new test results.</p>
+<h3 id="_21">可能提问与双语回答</h3>
+<div class="qa-pair"><p><strong>20-1 两个例子里TabPFN更准，为什么还要树？ / If TabPFN is better in these examples, why keep the tree?</strong></p>
+<p>中文：选出来的拟合案例不代表总体。融合的选型依据是母体分组OOF结果与内层选权。主表TabPFN约0.6827，融合约0.6668，但两者差值区间跨零，因此不能反向保证融合逐条更准。</p>
+<p>English: Selected fitted examples do not represent the population. Selection relies on grouped OOF predictions. The blend has a better overall point estimate than TabPFN, but their interval crosses zero and no per-query guarantee follows.</p></div>
+<div class="qa-pair"><p><strong>20-2 这是残差学习或动态门控吗？ / Is this residual learning or dynamic gating?</strong></p>
+<p>中文：不是。TabPFN没有用树残差作为训练标签，α也不是另一个模型按输入生成。<code>tree + α(PFN − tree)</code>只是固定凸组合的代数重写。</p>
+<p>English: No. TabPFN is not trained on tree residuals, and alpha is not generated by a gating model. Tree plus alpha times the branch difference is an algebraic rewriting of the fixed blend.</p></div>
+<div class="qa-pair"><p><strong>20-3 能说TabPFN识别出了热力学促溶机理吗？ / Can we say TabPFN identified a thermodynamic mechanism?</strong></p>
+<p>中文：不能仅由两组预测证明内部机理。我们观察到两支预测不同且融合向实测靠近，但注意力、热力学因果链或晶格作用都没有由这页识别出来。</p>
+<p>English: Not from these predictions alone. We observe differing outputs and a movement toward the target, but the slide does not identify an attention mechanism, thermodynamic causal chain or lattice contribution.</p></div>
+<div class="qa-pair"><p><strong>20-4 修正0.0553是否很大？ / How large is a 0.0553 correction?</strong></p>
+<p>中文：赤藓糖醇的浓度预测相对树乘以10⁻⁰·⁰⁵⁵³，约0.881，也就是向下约12%；Dane盐约乘1.047，向上约4.7%。这是预测位移，不是泛化误差降低百分比或实测温度效应。</p>
+<p>English: Erythritol's concentration prediction is multiplied by about 0.881, roughly twelve percent lower; the Dane-salt prediction by about 1.047. These are prediction shifts, not generalisation-error reductions or causal temperature effects.</p></div>
+<h2 id="a">附录 A · 全部数值与层级速查</h2>
+<h3 id="_22">主表的十三种方法</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th style="text-align: right;">Parent MAE ↓</th>
+<th style="text-align: right;">Row MAE ↓</th>
+<th style="text-align: right;">RMSE ↓</th>
+<th style="text-align: right;">R² ↑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ExtraTrees–TabPFN</td>
+<td style="text-align: right;">0.6668</td>
+<td style="text-align: right;">0.6510</td>
+<td style="text-align: right;">0.8842</td>
+<td style="text-align: right;">0.5234</td>
+</tr>
+<tr>
+<td>TabPFN + dual trees</td>
+<td style="text-align: right;">0.6729</td>
+<td style="text-align: right;">0.6631</td>
+<td style="text-align: right;">0.8882</td>
+<td style="text-align: right;">0.5191</td>
+</tr>
+<tr>
+<td>Five-branch ensemble</td>
+<td style="text-align: right;">0.6767</td>
+<td style="text-align: right;">0.6568</td>
+<td style="text-align: right;">0.8899</td>
+<td style="text-align: right;">0.5172</td>
+</tr>
+<tr>
+<td>Random Forest (869D)</td>
+<td style="text-align: right;">0.6815</td>
+<td style="text-align: right;">0.7057</td>
+<td style="text-align: right;">0.9254</td>
+<td style="text-align: right;">0.4780</td>
+</tr>
+<tr>
+<td>TabPFN v2</td>
+<td style="text-align: right;">0.6827</td>
+<td style="text-align: right;">0.6698</td>
+<td style="text-align: right;">0.9117</td>
+<td style="text-align: right;">0.4933</td>
+</tr>
+<tr>
+<td>Rich, parent-weighted ExtraTrees</td>
+<td style="text-align: right;">0.6831</td>
+<td style="text-align: right;">0.6720</td>
+<td style="text-align: right;">0.8981</td>
+<td style="text-align: right;">0.5083</td>
+</tr>
+<tr>
+<td>CatBoost (869D)</td>
+<td style="text-align: right;">0.6931</td>
+<td style="text-align: right;">0.7168</td>
+<td style="text-align: right;">0.9462</td>
+<td style="text-align: right;">0.4542</td>
+</tr>
+<tr>
+<td>SOLAR-H</td>
+<td style="text-align: right;">0.7164</td>
+<td style="text-align: right;">0.7520</td>
+<td style="text-align: right;">1.0016</td>
+<td style="text-align: right;">0.3884</td>
+</tr>
+<tr>
+<td>RBF-SVR (869D)</td>
+<td style="text-align: right;">0.7226</td>
+<td style="text-align: right;">0.6600</td>
+<td style="text-align: right;">0.9125</td>
+<td style="text-align: right;">0.4924</td>
+</tr>
+<tr>
+<td>Multi-view Kernel Ridge</td>
+<td style="text-align: right;">0.7277</td>
+<td style="text-align: right;">0.7388</td>
+<td style="text-align: right;">0.9501</td>
+<td style="text-align: right;">0.4497</td>
+</tr>
+<tr>
+<td>Basic ExtraTrees (23D)</td>
+<td style="text-align: right;">0.7469</td>
+<td style="text-align: right;">0.7491</td>
+<td style="text-align: right;">0.9730</td>
+<td style="text-align: right;">0.4229</td>
+</tr>
+<tr>
+<td>TabM (869D)</td>
+<td style="text-align: right;">0.7694</td>
+<td style="text-align: right;">0.7679</td>
+<td style="text-align: right;">1.0104</td>
+<td style="text-align: right;">0.3777</td>
+</tr>
+<tr>
+<td>Ridge (23D)</td>
+<td style="text-align: right;">0.8746</td>
+<td style="text-align: right;">0.9155</td>
+<td style="text-align: right;">1.2087</td>
+<td style="text-align: right;">0.1094</td>
+</tr>
+</tbody>
+</table>
+<p>主表标签“Rich, parent-weighted ExtraTrees”是报告名称；解释其0.6831时必须补充“各外层折内选择表示及权重”的真实流程。不要据标签断言所有折q都为1。</p>
+<p>The report's rich-tree label does not override the saved per-fold selections. Explain its score as an adaptive procedure, not uniformly q = 1.</p>
+<h3 id="_23">需要背准的配对差值</h3>
+<table class="bilingual">
+<thead>
+<tr>
+<th>对照 / Comparator</th>
+<th style="text-align: right;">Δ parent MAE</th>
+<th>95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Basic ExtraTrees</td>
+<td style="text-align: right;">-0.080120</td>
+<td>[-0.136624, -0.027557]</td>
+</tr>
+<tr>
+<td>Rich ExtraTrees</td>
+<td style="text-align: right;">-0.016317</td>
+<td>[-0.037046, 0.000105]</td>
+</tr>
+<tr>
+<td>TabPFN</td>
+<td style="text-align: right;">-0.015858</td>
+<td>[-0.047780, 0.017830]</td>
+</tr>
+<tr>
+<td>Three-branch blend</td>
+<td style="text-align: right;">-0.006054</td>
+<td>[-0.020058, 0.007644]</td>
+</tr>
+<tr>
+<td>Five-branch blend</td>
+<td style="text-align: right;">-0.009913</td>
+<td>[-0.033420, 0.013303]</td>
+</tr>
+</tbody>
+</table>
+<p>所有差值均为融合减对照，负值倾向融合更好；rich_vs_basic另行记为丰富树减基础树。比较区间的取值来自冻结结果，不把通用函数默认参数当作该报告的实际抽样配置。</p>
+<h3 id="_24">三种容易混用的分数</h3>
+<table class="bilingual">
+<thead>
+<tr>
+<th>分数</th>
+<th>中文范围</th>
+<th>English scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.6668</td>
+<td>三种子主表外层融合流程</td>
+<td>Main outer blend procedure, averaged over seed-specific metrics</td>
+</tr>
+<tr>
+<td>0.6683</td>
+<td>完整开发集内层选权目标</td>
+<td>Full-development inner weight-selection objective</td>
+</tr>
+<tr>
+<td>0.6734</td>
+<td>外层预测统一固定α=0.25</td>
+<td>One fixed alpha of 0.25 applied across outer folds</td>
+</tr>
+</tbody>
+</table>
+<p>它们来自不同数据角色和选择规则，不能互相替代，也不能称为同一模型“结果不一致”。</p>
+<p>These scores come from different data roles and selection rules, rather than inconsistent calculations of one quantity.</p>
+<h2 id="b">附录 B · 公式与术语追问</h2>
+<h3 id="how-does-a-tree-use-sample-weights">单棵树怎样利用权重？ / How does a tree use sample weights?</h3>
+<p>中文：对节点A，加权均值为 <code>μA = Σi∈A wiyi / Σi∈A wi</code>，平方误差准则可写成 <code>Σi∈A wi(yi − μA)²</code>。候选切分比较左右子节点后的加权误差下降，叶节点输出加权均值。母体等权改变影响，不会让每个母体产生一棵独立的树。</p>
+<p>English: A node predicts its weighted target mean. Candidate splits compare reductions in weighted squared residuals, and leaves output weighted means. Parent weights change influence; they do not create one separate tree per parent.</p>
+<h3 id="baggingboostingblending">Bagging、boosting、blending有什么区别？</h3>
+<p>中文：bagging强调不同采样下拟合多个模型再组合；boosting按序拟合并修正前一轮损失；这里ExtraTrees是随机化树集成且未开启bootstrap，随后对树分支与TabPFN做凸融合。不能因为都有“多模型”就称为boosting。</p>
+<p>English: Bagging combines fits across resampled data; boosting fits sequentially against previous errors. Here randomised trees are averaged without enabled bootstrap, then blended with TabPFN. Multiple models do not automatically imply boosting.</p>
+<h3 id="log-why-blend-in-log-space">为什么在log空间融合？ / Why blend in log space?</h3>
+<p>中文：训练标签与主指标都在log₁₀溶解度空间，两支单位一致。若浓度分别为SET、SPFN，则 <code>10^[(1−α)log10 SET + αlog10 SPFN] = SET^(1−α) SPFN^α</code>，是原浓度的加权几何平均，不是算术平均。反变换也不自动保证浓度空间均值无偏。</p>
+<p>English: Both branches are trained and evaluated in log space. The inverse-transformed convex blend is a weighted geometric mean of concentrations, not their arithmetic mean, and is not automatically an unbiased concentration mean.</p>
+<h3 id="q-how-do-q-and-alpha-differ">权重q与融合α怎样区分？ / How do q and alpha differ?</h3>
+<p>中文：q控制样本权重随母体计数衰减的强度；α控制两个分支的输出比例。q=0仍可α&gt;0，α=0也可q=1。二者不是同一层的超参数。</p>
+<p>English: q controls how training-example weights decay with parent counts. Alpha controls prediction mixing. Either can vary independently of the other.</p>
+<h3 id="does-complementarity-mean-independent-errors">“互补”是否等于误差独立？ / Does complementarity mean independent errors?</h3>
+<p>中文：不是。两个模型可以高度相关但仍在部分样本上提供不同方向或幅度的误差。当前融合的支持来自规定OOF流程的结果；不同学习器名称、两条案例或相关系数本身都不能证明稳定的统计独立。</p>
+<p>English: No. Highly correlated models can still differ on some records. Support for this blend comes from the specified OOF comparison, not model names, two examples or a claim of independent errors.</p>
+<h3 id="which-other-deployment-parameters-matter">部署参数还包括什么？ / Which other deployment parameters matter?</h3>
+<p>中文：树300棵、max_depth=None、min_samples_leaf=2、max_features=0.7、q=1；None表示没有显式最大深度限制，不表示树无限生长。TabPFN选small、n_estimators=2，输出均值。它的两个推断集成成员不是两份独立数据，也不是两种化学模型。</p>
+<p>English: The tree uses 300 estimators, no explicit maximum depth, a minimum of two rows per leaf, max_features 0.7 and q = 1. TabPFN selects small with two inference ensemble members and mean output. These are not two independent chemical datasets.</p>
+<h2 id="c">附录 C · 现场答辩避免混用的表达</h2>
+<table class="bilingual">
+<thead>
+<tr>
+<th>不准确的说法</th>
+<th>建议中文表述</th>
+<th>Suggested English</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>所有折都用869维＋母体等权</td>
+<td>部署选择869/q1；各外层折在内层自适应选择</td>
+<td>Deployment selects 869/q1; outer folds select internally.</td>
+</tr>
+<tr>
+<td>TabPFN一直只用23维</td>
+<td>23维是部署选择，外层各折选的是full</td>
+<td>Twenty-three columns describe deployment; outer folds selected full.</td>
+</tr>
+<tr>
+<td>665列是最优特征</td>
+<td>665列是部署零方差过滤后的保留列</td>
+<td>They are columns retained by deployment variance filtering.</td>
+</tr>
+<tr>
+<td>我们从零训练了TabPFN</td>
+<td>使用公开v2 checkpoint，未做项目梯度微调</td>
+<td>We use a public v2 checkpoint without project gradient fine-tuning.</td>
+</tr>
+<tr>
+<td>TabPFN不学习数据</td>
+<td>它使用带标签训练上下文，但不更新本项目checkpoint参数</td>
+<td>It uses labelled context without project-specific checkpoint updates.</td>
+</tr>
+<tr>
+<td>q=1使树最小化母体MAE</td>
+<td>q=1平衡树训练影响，选参和融合按母体MAE评价</td>
+<td>q = 1 balances tree fitting; selection uses parent MAE.</td>
+</tr>
+<tr>
+<td>融合显著优于所有单支</td>
+<td>相对基础树区间不跨零，对强单支仍跨零</td>
+<td>The interval excludes zero against basic, but crosses zero against strong branches.</td>
+</tr>
+<tr>
+<td>三种子证明对任何划分稳定</td>
+<td>固定划分下三种训练种子变化较小</td>
+<td>Variation is limited for three training seeds on the fixed split.</td>
+</tr>
+<tr>
+<td>0.25是普遍最优权重</td>
+<td>是完整开发集内层选择的部署权重</td>
+<td>It is the deployment weight selected on full-development inner predictions.</td>
+</tr>
+<tr>
+<td>SHAP条是百分比或因果效应</td>
+<td>是树分支的平均绝对净归因，单位log₁₀</td>
+<td>It is mean absolute net tree attribution in log units.</td>
+</tr>
+<tr>
+<td>两案例证明TabPFN识别物理机理</td>
+<td>两案例说明输出差异和固定权重的计算行为</td>
+<td>They illustrate differing outputs and fixed-weight arithmetic.</td>
+</tr>
+<tr>
+<td>33母体测试已经确认改善</td>
+<td>独立保留集尚未确认本轮探索结果</td>
+<td>The independent holdout has not confirmed this exploratory result.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="d-2311">附录 D · 23列中的11种基础描述符</h2>
+<p>下面11项对药物和溶剂各计算一次，再加温度，得到23列。它们同时属于丰富描述符中的相关性质，但丰富表示还含许多其他描述符。此表解释输入含义，不宣称每一项都有单独验证的预测增益。</p>
+<p>Each descriptor is computed for both molecules, then temperature is appended. These definitions do not establish a separately tested benefit for every feature.</p>
+<table class="bilingual">
+<thead>
+<tr>
+<th>名称 / Name</th>
+<th>中文含义</th>
+<th>English meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MolWt</td>
+<td>分子量，通常按g/mol理解；反映分子大小的一方面，不等于分子体积或晶格能。</td>
+<td>Molecular weight, conventionally in g/mol; a size-related quantity, not molecular volume or lattice energy.</td>
+</tr>
+<tr>
+<td>MolLogP</td>
+<td>计算估计的辛醇/水分配系数的对数，作为亲脂性描述符。不是本任务的log溶解度标签。</td>
+<td>Estimated log octanol/water partition coefficient, describing lipophilicity rather than the target log solubility.</td>
+</tr>
+<tr>
+<td>TPSA</td>
+<td>拓扑极性表面积，常用Å²；反映极性原子对表面积的描述符估计，不是显式三维溶剂可及面积。</td>
+<td>Topological polar surface area, commonly in square angstroms, rather than explicit 3D solvent-accessible area.</td>
+</tr>
+<tr>
+<td>HBD</td>
+<td>氢键供体数量，提供潜在供氢能力的计数；不代表实际溶液中形成了多少根氢键。</td>
+<td>Hydrogen-bond donor count, not the number of bonds actually formed in solution.</td>
+</tr>
+<tr>
+<td>HBA</td>
+<td>氢键受体数量，提供潜在受氢能力的计数；具体作用取决于配对与环境。</td>
+<td>Hydrogen-bond acceptor count; actual interactions depend on the partner and environment.</td>
+</tr>
+<tr>
+<td>RotatableBonds</td>
+<td>可旋转键数量，是分子柔性的粗略代理；不是构象熵的直接测量。</td>
+<td>Rotatable-bond count, a coarse flexibility proxy rather than a direct conformational-entropy measurement.</td>
+</tr>
+<tr>
+<td>RingCount</td>
+<td>环数量，是结构复杂性的一个方面，不等于芳香环数量。</td>
+<td>Ring count, a structural measure distinct from aromatic-ring count.</td>
+</tr>
+<tr>
+<td>AromaticRings</td>
+<td>芳香环数量，可反映芳香结构特征；不单独决定疏水性或溶解度。</td>
+<td>Aromatic-ring count; not a standalone determinant of hydrophobicity or solubility.</td>
+</tr>
+<tr>
+<td>HeavyAtomCount</td>
+<td>非氢原子数量；与分子量相关但不相同，不同原子质量不同。</td>
+<td>Number of non-hydrogen atoms, related to but distinct from molecular weight.</td>
+</tr>
+<tr>
+<td>FractionCSP3</td>
+<td>碳原子中sp³杂化碳所占比例，是饱和/三维结构倾向的一种粗略描述，不是实际3D构象。</td>
+<td>Fraction of carbon atoms that are sp³-hybridised, a structural descriptor rather than an explicit 3D conformation.</td>
+</tr>
+<tr>
+<td>FormalCharge</td>
+<td>输入分子结构的总形式电荷。不会自动模拟给定pH下的电离平衡，也不能替代pKa信息。</td>
+<td>Total formal charge in the input structure; it does not simulate pH-dependent ionisation or replace pKa information.</td>
+</tr>
+</tbody>
+</table>
+<p>若被问“亲脂性越高是否一定越难溶”，应答：不能脱离具体溶剂和固态性质作单向保证；这些是条件预测的描述符，最终作用由训练出的函数与当前适用范围共同决定。</p>
+<p>If asked whether greater lipophilicity always means lower solubility: no universal direction follows without specifying the solvent and solid state. These are descriptors for conditional prediction, not universal physical laws.</p>
+<h2 id="e">附录 E · 来源与核对范围</h2>
+<p>本稿依据当前第12–20页及下列项目记录，旧问答稿只作线索，不覆盖实际配置或冻结结果。所有教学用例均明确标为示意；未编造新实验、权重、独立测试结果或化学机制。</p>
+<p>This handbook follows the current slides and the records below. Older preparation notes do not override saved configurations or results. Teaching examples are labelled as such, and no new experiments or mechanistic findings are invented.</p>
+<table>
+<thead>
+<tr>
+<th>证据</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../presentation/index.html#unit-3">当前幻灯片</a></td>
+<td>页码、标题、文字、图注与显示顺序</td>
+</tr>
+<tr>
+<td><a href="../presentation/js/charts.js">图表绘制代码</a></td>
+<td>坐标范围、归一化、图例、五点曲线、算例展示精度</td>
+</tr>
+<tr>
+<td><a href="../presentation/assets/evidence/v2-model-comparison.csv">主表CSV</a></td>
+<td>十三方法与四项指标</td>
+</tr>
+<tr>
+<td><a href="../presentation/assets/evidence/paired-results.json">冻结配对与敏感性结果</a></td>
+<td>分数、区间、种子、固定权重与各折权重</td>
+</tr>
+<tr>
+<td><a href="../presentation/assets/evidence/deployment-explanations.json">部署解释结果</a></td>
+<td>四组归因、227/128/665、局部算例与SHAP重构</td>
+</tr>
+<tr>
+<td><a href="../presentation/assets/evidence/evaluation-protocol.json">实验协议</a></td>
+<td>探索性、五外层三内层、种子与holdout范围</td>
+</tr>
+<tr>
+<td><a href="../presentation/assets/evidence/method-implementation.json">部署配置证据</a></td>
+<td>869/23、0.75/0.25与来源SHA-256</td>
+</tr>
+<tr>
+<td><a href="../output/combination_v3/tabpfn_nested/deployment/TabPFN_ExtraTreesBlend_metadata.json">完整开发集部署元数据</a></td>
+<td>实际部署分支参数、内部选权分数</td>
+</tr>
+<tr>
+<td><a href="../huangyaorong/experimental_v3/tree_models.py">树实现</a></td>
+<td>原始交互、插补、方差过滤、训练权重与树参数</td>
+</tr>
+<tr>
+<td><a href="../huangyaorong/experimental_tabpfn_v3/adapter.py">TabPFN适配器</a></td>
+<td>上下文、v2 checkpoint、不微调、无sample_weight、输出均值</td>
+</tr>
+<tr>
+<td><a href="../huangyaorong/run_combination_nested.py">选权实现</a></td>
+<td>网格、母体MAE等价加权与平局规则</td>
+</tr>
+<tr>
+<td><a href="../huangyaorong/run_tabpfn_combination_v3.py">TabPFN嵌套实现</a></td>
+<td>候选表示、选参种子、按种子汇总OOF后算指标</td>
+</tr>
+<tr>
+<td><a href="../src/metrics.py">指标实现</a></td>
+<td>MAE、RMSE、R²与ParentMAE定义</td>
+</tr>
+<tr>
+<td><a href="../presentation/assets/evidence/report-v2.pdf">报告冻结PDF</a></td>
+<td>§5–7，配对bootstrap图注与SHAP组净归因定义</td>
+</tr>
+</tbody>
+</table>
+<p>外部概念核对仅采用原始或官方来源：</p>
+<ul>
+<li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.ExtraTreesRegressor.html">scikit-learn ExtraTreesRegressor</a>：随机树、参数与样本权重。</li>
+<li><a href="https://www.nature.com/articles/s41586-024-08328-6">Accurate predictions on small data with a tabular foundation model, Nature 2025</a>：TabPFN预训练与上下文学习。论文的一般benchmark结论不作为本项目分数。</li>
+<li><a href="https://shap.readthedocs.io/en/latest/generated/shap.TreeExplainer.html">SHAP TreeExplainer</a>：树解释与背景依赖处理；本项目数值以本地JSON为准。</li>
+</ul>
+<p>核对日期2026-12-04。未重新训练模型，未重新计算全量SHAP，未运行独立保留集；手册中的实验结论只限已有记录。</p></body></html>

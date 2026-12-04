@@ -1,0 +1,79 @@
+Page 12
+
+English
+I am Yaorong Huang. I will explain our ExtraTrees–TabPFN method, from pair features and model blending to experimental results.
+
+中文
+我是黄耀荣。接下来介绍 ExtraTrees–TabPFN 方法，包括分子对特征、模型融合与实验结果。
+
+
+Page 13
+
+English
+Our method combines three ideas: pair interactions, parent-balanced training, and prediction blending. Descriptor products and differences describe drug–solvent matching. Inverse-count weights balance parent influence. Inner validation selects the blend; deployment uses 75% ExtraTrees and 25% TabPFN.
+
+中文
+我们的方法结合三个思路：分子对交互、母体平衡训练和预测融合。描述符乘积与差值表示药物和溶剂的匹配关系，记录数倒数权重平衡母体影响。融合比例由内层验证选择，部署采用 75% ExtraTrees 和 25% TabPFN。
+
+
+Page 14
+
+English
+The two branches learn differently. ExtraTrees averages randomised trees, while TabPFN predicts using a pretrained model and labelled training examples as context. Our deployment uses 869 initial tree features and 23 TabPFN features, with parent-balanced weights for tree training.
+
+中文
+两个分支采用不同的学习方式：ExtraTrees 对随机化回归树取平均，TabPFN 则利用预训练模型和带标签的训练上下文进行预测。部署模型的树分支从 869 维特征开始，TabPFN 使用 23 维特征，树训练采用母体平衡权重。
+
+
+Page 15
+
+English
+We first align inner out-of-fold predictions, then select the weight that minimises parent-equal MAE. After refitting both branches, we evaluate on the outer folds. Deployment repeats this selection on the full development set.
+
+中文
+我们先对齐内层折外预测，再选择使母体等权 MAE 最小的融合权重。重新拟合两个分支后，进行外层评价。部署时，在完整开发集上重复这一选择过程。
+
+
+Page 16
+
+English
+Parent MAE falls from 0.7469 for the basic tree to 0.6831 for the internally selected rich-tree procedure, then 0.6668 for the blend. The paired interval lies below zero, supporting the blend's improvement over the basic tree.
+
+中文
+母体等权 MAE 从基础树的 0.7469，降至内层选参的丰富树方案的 0.6831，再降至融合的 0.6668。配对差值区间位于零以下，支持融合相对基础树的改善。
+
+
+Page 17
+
+English
+On this radar, farther out is better. In development nested cross-validation, the blend leads all four point estimates. Its parent MAE is 0.6668, a 10.73% reduction against the basic tree.
+
+中文
+雷达图越靠外越好。在开发集嵌套交叉验证中，融合模型的四项点估计均领先，母体等权 MAE 为 0.6668，相对基础树降低 10.73%。
+
+
+Page 18
+
+English
+Intermediate fixed blends achieve lower error than either branch alone. The dashed line shows fold-specific weight selection. Results vary little across three training seeds on the fixed split, while the selected weights vary across folds.
+
+中文
+中间的固定融合权重取得了比单分支更低的误差，虚线展示各折分别选权的结果。固定划分下，三个训练种子的结果变化较小，而各折选出的权重有所不同。
+
+
+Page 19
+
+English
+TreeSHAP shows which feature groups drive the deployed tree's predictions. Drug descriptors and pair interactions have the largest group attributions, highlighting the model's reliance on molecular structure and pair features.
+
+中文
+TreeSHAP 展示了哪些特征组主要推动部署树模型的预测。药物描述符与分子对交互具有最大的组归因值，体现了模型对分子结构和配对特征的依赖。
+
+
+Page 20
+
+English
+These two fitted development examples illustrate the blend in action. TabPFN moves the erythritol prediction downward and the Dane salt prediction upward, bringing both closer to the observations than the tree alone. Haoyang will now demonstrate the system.
+
+中文
+这两个开发集拟合案例展示了融合如何调整预测。TabPFN 使赤藓糖醇的预测向下、Dane 盐的预测向上，两例都比单独的树预测更接近实测。下面请 Haoyang 演示系统。
