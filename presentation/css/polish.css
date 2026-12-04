@@ -93,6 +93,7 @@ h3 { font-size: 23px; line-height: 1.24; }
 .data-chart text { font-weight: 400; }
 .data-chart text[font-weight] { font-weight: 500; }
 .chart-tooltip { box-shadow: none; border-radius: 4px; }
+.deck .datum { cursor: var(--cursor-solar-pointer); }
 
 /* Keep each equation beside its explanation, rather than making readers
    match two disconnected stacks. Every original heading and paragraph stays. */
